@@ -1,0 +1,9 @@
+{
+  "identifier": "default",
+  "description": "Permessi minimi per la finestra principale TOM-BOLA.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "opener:allow-default-urls"
+  ]
+}

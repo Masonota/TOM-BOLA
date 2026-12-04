@@ -1,0 +1,79 @@
+name: Windows installer
+
+on:
+  push:
+    branches:
+      - build/windows-ci-1.0.0
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build TOM-BOLA 1.0.0 x64 installer
+    runs-on: windows-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust MSVC target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Verify Microsoft C++ Build Tools
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere)) { throw 'Visual Studio Installer / vswhere was not found on windows-latest.' }
+          $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $installation) { throw 'The MSVC x64 C++ build tools are missing from windows-latest.' }
+          Write-Host "MSVC installation: $installation"
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          $nsisRoot = Join-Path ${env:ProgramFiles(x86)} 'NSIS'
+          $makensis = Get-ChildItem -LiteralPath $nsisRoot -Filter makensis.exe -File -Recurse | Select-Object -First 1
+          if (-not $makensis) { throw 'makensis.exe was not found after installing NSIS.' }
+          $makensis.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install Tauri CLI 2
+        shell: pwsh
+        run: cargo install tauri-cli --version '^2' --locked
+
+      - name: Fetch Rust dependencies
+        shell: pwsh
+        run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Build and verify Windows installer
+        shell: pwsh
+        run: |
+          if (Get-ChildItem -Path assets/cartelle-pdf -Filter '*.pdf' -File -Recurse -ErrorAction SilentlyContinue) {
+            throw 'The Windows build branch must not contain the original card PDFs.'
+          }
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) { throw 'NSIS is not available on PATH.' }
+          .\scripts\build-windows.ps1
+          $installer = Get-Item -LiteralPath 'release/TOM-BOLA-1.0.0-windows-x64-setup.exe'
+          if ($installer.Length -lt 75MB -or $installer.Length -gt 500MB) {
+            throw "Installer size $($installer.Length) bytes is implausible for the offline WebView2 package."
+          }
+          Write-Host "Verified installer: $($installer.FullName) ($($installer.Length) bytes)"
+          Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256 | Format-List
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-1.0.0-windows-x64-NSIS
+          path: release/TOM-BOLA-1.0.0-windows-x64-setup.exe
+          if-no-files-found: error
+          retention-days: 30

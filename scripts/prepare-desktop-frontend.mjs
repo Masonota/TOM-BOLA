@@ -1,0 +1,249 @@
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const sourcePath = resolve(root, 'TOM-bola_app_estrazioni_def.html');
+const outputDirectory = resolve(root, 'dist');
+const outputPath = resolve(outputDirectory, 'index.html');
+
+function replaceOnce(source, original, replacement, description) {
+  const first = source.indexOf(original);
+  if (first === -1 || source.indexOf(original, first + original.length) !== -1) {
+    throw new Error(`Expected exactly one source match for ${description}.`);
+  }
+  return source.slice(0, first) + replacement + source.slice(first + original.length);
+}
+
+let html = await readFile(sourcePath, 'utf8');
+const brandStart = html.indexOf('<div class="brand-lockup">');
+const headerEnd = html.indexOf('</header>', brandStart);
+if (brandStart === -1 || headerEnd === -1 || html.indexOf('<div class="brand-lockup">', brandStart + 1) !== -1) {
+  throw new Error('Could not locate the single existing TOM-BOLA logo.');
+}
+const brandMarkup = html.slice(brandStart, headerEnd).trim();
+const existingSeaMap = html.match(/\.drawbox:before\{[^}]*background-image:url\('([^']+)'\)/)?.[1];
+const existingSailboat = html.match(/\.drawbox:after\{[^}]*background-image:url\('([^']+)'\)/)?.[1];
+if (!existingSeaMap || !existingSailboat) {
+  throw new Error('Could not locate the existing TOM-BOLA nautical illustrations.');
+}
+
+const welcomeStyles = `
+#welcomeScreen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow-y:auto;box-sizing:border-box;padding:clamp(14px,4vw,48px);background:linear-gradient(145deg,#062f52 0%,#0b568e 58%,#073759 100%);color:#18334d}
+#welcomeScreen[hidden]{display:none}
+.welcome-card{position:relative;isolation:isolate;overflow:hidden;width:min(900px,100%);box-sizing:border-box;padding:clamp(24px,5vw,58px);border:1px solid #ffffffa8;border-radius:24px;background:#fff;box-shadow:0 24px 70px #001c3670;text-align:center}
+.welcome-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.welcome-map{position:absolute;top:20px;left:24px;width:clamp(88px,11vw,128px);height:104px;background:url("${existingSeaMap}") center/contain no-repeat;opacity:.34}
+.welcome-boat{position:absolute;right:24px;bottom:30px;width:clamp(118px,14vw,164px);height:124px;background:url("${existingSailboat}") center/contain no-repeat;opacity:.62}
+.welcome-route{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
+.welcome-content{position:relative;z-index:1;text-align:center}
+.welcome-brand{display:flex;justify-content:center;margin:0 auto 16px}
+#welcomeScreen .brand-lockup{justify-content:center;gap:12px}
+#welcomeScreen .brand-lockup img{width:clamp(72px,10vw,112px);height:clamp(72px,10vw,108px)}
+#welcomeScreen .brand{font-size:clamp(40px,7vw,64px)}
+#welcomeScreen .sub{font-size:clamp(9px,1.3vw,12px);white-space:normal}
+.welcome-title{margin:12px 0 20px;color:#073f70;font-size:clamp(25px,4vw,38px);line-height:1.15;font-weight:900}
+.welcome-copy{max-width:730px;margin:0 auto;color:#29445c;font-size:clamp(16px,2vw,20px);line-height:1.6}
+.welcome-copy p{margin:0 0 16px}
+.welcome-copy .welcome-emphasis{margin-top:22px;color:#e9163a;font-size:clamp(19px,2.4vw,25px);font-weight:900}
+.welcome-actions{display:grid;place-items:center;width:100%;box-sizing:border-box;padding-top:8px}
+.welcome-cta-frame{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:fit-content;max-width:100%;padding:12px;border:4px solid #20b9ed;border-radius:22px}
+.welcome-cta{display:block;position:relative;z-index:2;width:fit-content;max-width:100%;margin:0;min-height:58px;padding:15px 28px;border:0;border-radius:12px;background:#ed1539;color:#fff;font-size:clamp(16px,2vw,20px);font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 5px 0 #b50d2a;transition:transform .15s ease,box-shadow .15s ease}
+.welcome-cta:hover{transform:translateY(-2px);box-shadow:0 7px 0 #b50d2a}
+.welcome-cta:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+.welcome-wave{position:absolute;z-index:0;left:-8%;right:-8%;bottom:-76px;height:150px;border-radius:48% 52% 0 0/42% 42% 0 0;background:linear-gradient(100deg,#25b6ed,#0b568e 60%,#073f70);opacity:.12;pointer-events:none}
+.welcome-wave:before{content:"";position:absolute;left:0;right:0;top:-18px;height:58px;border-top:3px solid #21b5ea;border-radius:50%}
+@media(max-width:600px){.welcome-card{padding:24px 18px 34px;border-radius:18px}.welcome-map{top:8px;left:8px;width:68px;height:70px;opacity:.22}.welcome-boat{right:8px;bottom:10px;width:88px;height:78px;opacity:.38}.welcome-route{opacity:.1}.welcome-brand{margin-bottom:10px}.welcome-title{margin:8px 0 16px}.welcome-copy p{margin-bottom:12px}.welcome-copy .welcome-emphasis{margin-top:16px}.welcome-actions{padding-top:6px}.welcome-cta-frame{width:100%;padding:10px;border-width:3px;border-radius:19px}.welcome-cta{width:100%}}
+`;
+html = replaceOnce(html, '</style>', `${welcomeStyles}</style>`, 'welcome screen styles');
+const welcomeMarkup = `
+<section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-card">
+    <div class="welcome-content">
+      <div id="welcomeBrand" class="welcome-brand">${brandMarkup}</div>
+      <h1 id="welcomeTitle" class="welcome-title">TOM – Tutti gli Occhi sul Mediterraneo</h1>
+      <div class="welcome-copy">
+        <p>Un progetto di monitoraggio civile nel Mediterraneo centrale.</p>
+        <p>Siamo presenti in mare per osservare, documentare<br>e segnalare ciò che accade lungo le rotte della migrazione.<br>E quando la legge del mare lo impone, salviamo persone.</p>
+        <p class="welcome-emphasis">Il Mediterraneo non deve essere un mare invisibile.</p>
+      </div>
+      <div class="welcome-actions">
+        <div class="welcome-cta-frame">
+          <button id="enterGame" class="welcome-cta" type="button" autofocus>ENTRA NEL GIOCO</button>
+        </div>
+      </div>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="welcome-map"></div>
+      <div class="welcome-boat"></div>
+      <svg class="welcome-route" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M45 110 C18 210 22 390 58 492" fill="none" stroke="#20b9ed" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 13"/>
+        <path d="M955 120 C982 235 975 390 940 492" fill="none" stroke="#20b9ed" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 13"/>
+        <circle cx="45" cy="110" r="7" fill="#ed1539"/><circle cx="940" cy="492" r="7" fill="#20b9ed"/>
+      </svg>
+    </div>
+    <div class="welcome-wave" aria-hidden="true"></div>
+  </div>
+</section>
+<div id="gameApp" inert aria-hidden="true">`;
+html = replaceOnce(html, '<body>', `<body>${welcomeMarkup}`, 'welcome screen and inert game');
+html = replaceOnce(html, '<script>', '</div>\n<script>', 'close game interface wrapper');
+
+html = replaceOnce(html, 'Leggi numero e didascalia', 'Leggi il numero estratto', 'voice control label');
+html = replaceOnce(
+  html,
+  '<label><input id="waves" type="checkbox" checked> Onde durante l’estrazione</label>',
+  '',
+  'remove standalone wave control',
+);
+html = replaceOnce(
+  html,
+  '<div style="font-size:12px;opacity:.75;margin-top:5px">Voce da presentatore · ritmo deciso</div>',
+  '<div id="voiceStatus" role="status" aria-live="polite" style="font-size:12px;opacity:.75;margin-top:5px">Controllo delle voci italiane locali…</div>',
+  'voice status element',
+);
+html = replaceOnce(
+  html,
+  'let drawn=[],busy=false,timer=null,ctx=null,waveNodes=null;',
+  'let drawn=[],busy=false,timer=null,ctx=null,waveNodes=null,masterGain=null;',
+  'audio state',
+);
+
+html = replaceOnce(
+  html,
+  " function audio(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}catch(e){return null}}",
+  ` function audio(){
+   try{
+     if(!ctx){
+       const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+       if(!AudioContextClass)return null;
+       const nextContext=new AudioContextClass(),output=nextContext.createGain();
+       output.gain.value=$('sound').checked?1:0;output.connect(nextContext.destination);
+       ctx=nextContext;masterGain=output;
+     }
+     if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+     return ctx;
+   }catch(e){return null}
+ }
+ function updateSound(){
+   const a=audio();
+   if(a&&masterGain)masterGain.gain.setTargetAtTime($('sound').checked?1:0,a.currentTime,.01);
+   syncWaves();
+ }`,
+  'master audio output',
+);
+html = replaceOnce(html, 'o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+.03);', 'o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+duration+.03);', 'tone output routing');
+html = replaceOnce(html, 'const a=audio();if(!a||waveNodes)return;', "const a=audio();if(!a||!$('sound').checked||waveNodes)return;", 'wave mute guard');
+html = replaceOnce(html, 'low.connect(gain);gain.connect(a.destination);', 'low.connect(gain);gain.connect(masterGain);', 'wave output routing');
+html = replaceOnce(html, "function syncWaves(){if(busy&&$('waves').checked)startWaves();else stopWaves()}", "function syncWaves(){if(busy&&$('sound').checked)startWaves();else stopWaves()}", 'wave synchronization');
+html = replaceOnce(html, "if($('waves').checked)startWaves();", 'syncWaves();', 'start waves with master sound control');
+
+const voiceStart = html.indexOf(' let italianVoices=[];');
+const drawStart = html.indexOf(' function draw(){', voiceStart);
+if (voiceStart === -1 || drawStart === -1 || html.indexOf(' let italianVoices=[];', voiceStart + 1) !== -1) {
+  throw new Error('Could not locate the single voice block in the source HTML.');
+}
+const voiceBlock = ` let italianVoices=[];
+ function setVoiceAvailability(message,available){
+   $('voiceStatus').textContent=message;
+   $('voice').disabled=!available;$('voiceChoice').disabled=!available;$('testVoice').disabled=!available;
+ }
+ function preferredVoice(){
+   const selected=$('voiceChoice')?.value;
+   if(selected){const found=italianVoices.find(v=>v.name===selected);if(found)return found;}
+   const rank=v=>{const n=(v.name+' '+v.voiceURI).toLowerCase();return (/premium|natural|neural|enhanced/.test(n)?4:0)+(/alice|luca|federica|elsa|paola|giorgio|diego/.test(n)?2:0)+(/it-it/.test(v.lang.toLowerCase())?2:0)};
+   return [...italianVoices].sort((a,b)=>rank(b)-rank(a))[0]||null;
+ }
+ function loadVoices(finalCheck=false){
+   const select=$('voiceChoice');
+   if(!window.speechSynthesis){
+     italianVoices=[];select.innerHTML='<option value="">Sintesi vocale non supportata</option>';
+     setVoiceAvailability('La sintesi vocale non è disponibile in questa WebView.',false);return;
+   }
+   const previous=select.value;
+   let availableVoices=[];
+   try{availableVoices=speechSynthesis.getVoices()}catch(e){}
+   italianVoices=availableVoices.filter(v=>/^it([_-]|$)/i.test(v.lang)&&v.localService===true);
+   select.innerHTML='';
+   if(italianVoices.length){
+     const automatic=document.createElement('option');automatic.value='';automatic.textContent='Scelta automatica della voce italiana locale';select.appendChild(automatic);
+     italianVoices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' · '+v.lang;select.appendChild(o)});
+     if(italianVoices.some(v=>v.name===previous))select.value=previous;
+     else select.value='';
+     setVoiceAvailability('Voce italiana locale disponibile. Verrà letto solo il numero estratto.',true);
+   }else{
+     const option=document.createElement('option');option.value='';option.textContent=availableVoices.length?'Nessuna voce italiana locale':'Ricerca delle voci italiane locali…';select.appendChild(option);
+     if(availableVoices.length||finalCheck){
+       setVoiceAvailability('Nessuna voce italiana locale disponibile. Installa una voce italiana nelle impostazioni di macOS o Windows.',false);
+     }else{
+       setVoiceAvailability('Caricamento delle voci italiane locali…',false);
+     }
+   }
+ }
+ function sayPhrase(n,preview=false){
+   if(!window.speechSynthesis){setVoiceAvailability('La sintesi vocale non è disponibile in questa WebView.',false);return;}
+   const voice=preferredVoice();
+   if(!voice){loadVoices(true);return;}
+   speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(preview?'Numero quarantadue!':'Numero '+n+'!');
+   utterance.lang=voice.lang||'it-IT';utterance.rate=1.02;utterance.pitch=1.08;utterance.volume=1;utterance.voice=voice;
+   utterance.onerror=()=>{$('voiceStatus').textContent='La voce italiana locale non è riuscita a leggere il numero.';};
+   speechSynthesis.speak(utterance);
+ }
+ function speak(n){if(!$('voice').checked)return;sayPhrase(n);}
+`;
+html = html.slice(0, voiceStart) + voiceBlock + html.slice(drawStart);
+html = replaceOnce(html, '<option value="">Scelta automatica della voce italiana</option>', '<option value="">Scelta automatica della voce italiana locale</option>', 'voice option label');
+html = replaceOnce(html, 'speak(pick,stories[pick]?.text);', 'speak(pick);', 'number-only speech call');
+html = replaceOnce(
+  html,
+  'const $=id=>document.getElementById(id), nums=Array.from({length:90},(_,i)=>i+1);',
+  `const $=id=>document.getElementById(id), nums=Array.from({length:90},(_,i)=>i+1);
+ $('enterGame').addEventListener('click',()=>{
+   $('welcomeScreen').hidden=true;
+   $('gameApp').inert=false;$('gameApp').removeAttribute('aria-hidden');
+   $('draw').focus();
+ });`,
+  'welcome button behavior',
+);
+html = replaceOnce(
+  html,
+  ` function reset(){
+   if(busy)return;if(drawn.length&&!confirm('Vuoi iniziare una nuova partita?'))return;
+   drawn=[];$('number').textContent='—';$('status').textContent='Nuova partita pronta.';render();
+ }`,
+  ` function reset(){
+   if(busy)return;
+   drawn=[];$('number').textContent='—';$('status').textContent='Nuova partita pronta.';render();
+ }`,
+  'desktop reset confirmation',
+);
+html = replaceOnce(
+  html,
+  "source.href=item.url;source.target='_blank';source.rel='noopener noreferrer';",
+  `source.href=item.url;source.target='_blank';source.rel='noopener noreferrer';
+   const opener=window.__TAURI__?.opener;
+   if(opener?.openUrl)source.addEventListener('click',e=>{e.preventDefault();opener.openUrl(item.url).catch(()=>{$('status').textContent='Impossibile aprire la fonte. Verifica la connessione.';});});`,
+  'external source link handling',
+);
+html = replaceOnce(
+  html,
+  ` $('draw').onclick=draw;$('undo').onclick=undo;$('reset').onclick=reset;
+ if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+ $('voiceChoice').addEventListener('change',()=>{if($('voiceChoice').value){} });
+ $('testVoice').onclick=()=>sayPhrase(42,'');
+ $('waves').addEventListener('change',syncWaves);`,
+  ` $('draw').onclick=draw;$('undo').onclick=undo;$('reset').onclick=reset;
+ $('testVoice').onclick=()=>sayPhrase(42,true);
+ $('sound').addEventListener('change',updateSound);
+ if(window.speechSynthesis){
+   loadVoices();speechSynthesis.onvoiceschanged=()=>loadVoices();
+   setTimeout(()=>loadVoices(true),1500);
+ }else loadVoices(true);`,
+  'desktop event wiring',
+);
+
+await rm(outputDirectory, { recursive: true, force: true });
+await mkdir(outputDirectory, { recursive: true });
+await writeFile(outputPath, html, 'utf8');
+console.log(`Prepared ${outputPath}`);
