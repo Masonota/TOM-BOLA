@@ -15,7 +15,8 @@ function replaceOnce(source, original, replacement, description) {
   return source.slice(0, first) + replacement + source.slice(first + original.length);
 }
 
-let html = await readFile(sourcePath, 'utf8');
+// Git checks out text files with CRLF on Windows; normalize before exact source patches.
+let html = (await readFile(sourcePath, 'utf8')).replace(/\r\n?/g, '\n');
 const brandStart = html.indexOf('<div class="brand-lockup">');
 const headerEnd = html.indexOf('</header>', brandStart);
 if (brandStart === -1 || headerEnd === -1 || html.indexOf('<div class="brand-lockup">', brandStart + 1) !== -1) {
