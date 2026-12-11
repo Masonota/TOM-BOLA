@@ -95,6 +95,10 @@ Le migrazioni 0006 e 0007 aggiungono heartbeat, pulizia schedulata e il mazzo de
 La migrazione `0007_printed_card_bank.sql` importa nel database le 100 cartelle del PDF `TOM-bola_100_nuove_cartelle_FRONTE_CMYK(1).pdf`. La numerazione e i 15 numeri di ogni cartella sono stati ricavati dalle 100 pagine del PDF. Ogni partecipante riceve una cartella del mazzo; la stessa cartella non viene assegnata due volte nella stessa partita, ma può essere riutilizzata in partite successive. Il mazzo è condiviso tra modalità individuale e collettiva.
 
 
+## Documenti legali
+
+L'inventario dei dati tecnici e delle informazioni ancora da determinare prima di scrivere l'informativa e le condizioni è in `docs/legal-data-inventory.md`. È un documento preparatorio, non pubblicabile come informativa.
+
 ## Pubblicazione statica
 
 La build Vite usa percorsi relativi (`base: "./"`) e può essere caricata anche in una sottocartella del sito. I link magici di accesso tornano allo stesso percorso da cui è stata richiesta la registrazione. Prima della pubblicazione va aggiunto l'URL definitivo alla allowlist dei redirect di Supabase. Non caricare mai la chiave `service_role` nel sito: usare solo la chiave pubblica.
