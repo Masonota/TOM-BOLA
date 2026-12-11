@@ -494,7 +494,7 @@ export default function App() {
               <button className="primary-action" type="button" onClick={() => void enterGame()} disabled={joining}>
                 {joining ? "Connessione…" : mode === "single" ? "Crea la partita" : "Entra in una partita"}
               </button>
-              {message && <p className="success-note">{message}{joinedGame ? ` Codice interno: ${joinedGame.id.slice(0, 8)}.` : ""}</p>}
+              {message && <p className="success-note">{message}{joinedGame ? " Partita creata." : ""}</p>}
               {error && <p className="error-note">{error}</p>}
             </section>
           )}
