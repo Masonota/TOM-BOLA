@@ -30,7 +30,7 @@ npm run dev
 ## Cosa è implementato in questa fondazione
 
 - Registrazione obbligatoria tramite email e link di verifica, senza password.
-- Accettazione dell'informativa/condizioni registrata con versione e timestamp; il testo legale definitivo deve essere pubblicato prima del rilascio.
+- Presa visione dell'informativa privacy e accettazione delle condizioni registrate separatamente con timestamp; il testo legale definitivo deve essere pubblicato prima del rilascio.
 - Consenso newsletter separato e facoltativo, con timestamp distinto.
 - Lobby pubblica che legge le partite in attesa e nel conto alla rovescia.
 - Aggiornamento lobby tramite Supabase Realtime e refresh di sicurezza.
