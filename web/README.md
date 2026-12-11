@@ -63,7 +63,7 @@ La build automatica verifica TypeScript e compilazione Vite; non sostituisce que
 
 ## Da completare
 
-- Scheduler server persistente per avviare le partite anche se nessun browser resta collegato alla lobby.
+- Scheduler persistente `pg_cron` per avviare le partite anche se nessun browser resta collegato alla lobby (migrazione 0004, esecuzione al minuto).
 - Gestione disconnessioni, abbandoni e liberazione degli slot.
 - Flusso di gestione/revoca del consenso newsletter e cancellazione account.
 - Verifica della generazione delle cartelle rispetto all'algoritmo dell'app desktop.
