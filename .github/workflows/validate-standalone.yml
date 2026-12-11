@@ -51,7 +51,7 @@ jobs:
               throw new Error(file + ': expected 64 unique caption keys; found ' + keys.length + ', unique ' + new Set(keys).size + '.');
             }
             for (const field of ['text', 'source', 'url']) {
-              const count = block.split('\\n').filter(line => line.trimStart().startsWith(field + ':')).length;
+              const count = block.split(String.fromCharCode(10)).filter(line => line.trimStart().startsWith(field + ':')).length;
               if (count !== 64) throw new Error(file + ': expected 64 ' + field + ' fields; found ' + count + '.');
             }
             const captions = [...block.matchAll(/text:\s*["']([\s\S]*?)["'],?/g)].map(item => item[1]);
