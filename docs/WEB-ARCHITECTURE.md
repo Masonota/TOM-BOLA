@@ -120,3 +120,18 @@ Le cartelle devono essere generate e assegnate dal server, con vincoli per evita
 - Quando liberare uno slot dopo una partita terminata o abbandonata.
 - Regole esatte di assegnazione delle vincite in caso di più cartelle vincenti nello stesso turno.
 - Limite tecnico di partecipanti per partita dopo i test di carico.
+
+
+## Stato implementazione backend (fondazione)
+
+La migrazione `web/supabase/migrations/0001_game_lobby.sql` introduce le tabelle `games`, `players`, `cards` e `game_events`, con RLS attiva e scritture client disabilitate. Le operazioni di ingresso e creazione sono funzioni RPC `SECURITY DEFINER` e usano un lock transazionale per applicare il limite degli slot senza race condition.
+
+Sono presenti:
+- `join_multi_game(display_name)`: riutilizza una partita multipla in attesa/conto alla rovescia oppure ne crea una se uno slot è libero; registra il giocatore e assegna una cartella.
+- `create_single_game(display_name)`: crea una partita individuale e assegna una cartella.
+- `start_due_games()`: usa l'orologio PostgreSQL per avviare le partite il cui conto alla rovescia è scaduto.
+- `generate_tombola_card()`: genera una cartella 3x9 con 15 numeri.
+
+Il client usa Supabase Anonymous Auth. La lobby si aggiorna con Realtime e richiama periodicamente `start_due_games()`; per un funzionamento indipendente dai browser va aggiunto un cron server-side. Il numero di cartelle è provvisoriamente una per giocatore e resta da confermare. La generazione va confrontata con quella dell'app desktop prima di considerarla definitiva.
+
+Questa migrazione e il client non sono ancora stati eseguiti contro un progetto Supabase reale: la configurazione del progetto e le verifiche runtime restano da fare.
