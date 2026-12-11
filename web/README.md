@@ -46,6 +46,7 @@ npm run dev
 - Rilevamento lato database di ambo, terno, quaterna, cinquina e tombola per tutte le cartelle.
 - Annuncio in tempo reale delle combinazioni vincenti e chiusura della partita alla tombola.
 - Archivio delle estrazioni e degli eventi di partita in `game_events`.
+- Invito alla donazione TOM a comparsa casuale, con frequenza limitata e indipendente per ogni giocatore.
 
 ## Da completare
 
