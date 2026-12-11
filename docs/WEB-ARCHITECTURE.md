@@ -1,0 +1,122 @@
+# TOM-BOLA Web — Architettura iniziale
+
+## Obiettivo
+
+Realizzare una versione web multiplayer di TOM-BOLA, separata dall'applicazione desktop e dal materiale per la tombola fisica. Il gioco è gestito automaticamente dal sistema: non esiste un conduttore umano.
+
+## Decisioni funzionali confermate
+
+- Due modalità distinte: **partita singola** e **partita multipla**.
+- La partita singola viene creata per il giocatore che sceglie questa modalità e può iniziare subito.
+- Le partite multiple sono create automaticamente dal sistema e compaiono nella lobby pubblica quando sono disponibili.
+- Una partita multipla diventa pronta al raggiungimento di 4 giocatori.
+- Al quarto giocatore parte un conto alla rovescia di 180 secondi.
+- Durante il conto alla rovescia possono entrare altri giocatori.
+- Allo scadere dei 180 secondi la partita inizia automaticamente; da quel momento non accetta nuovi ingressi.
+- Il sistema gestisce estrazioni, tabellone, sincronizzazione e verifica delle vincite.
+- Ogni partecipante riceve una o più cartelle digitali personali.
+- Sono ammesse al massimo 3 partite contemporanee.
+
+## Assunzione operativa da mantenere esplicita
+
+Il limite di 3 è interpretato, in questa prima implementazione, come massimo 3 partite complessivamente esistenti negli stati di attesa, conto alla rovescia o in corso. Quando tutte e 3 occupano uno slot, la lobby non crea una quarta partita e mostra che non ci sono posti disponibili. Questa regola potrà essere modificata senza cambiare il modello del gioco.
+
+Non viene fissato un limite massimo teorico di giocatori per partita; prima del rilascio andranno comunque eseguiti test di carico e definito un limite tecnico prudenziale.
+
+## Stack proposto
+
+- **Frontend:** React + TypeScript + Vite.
+- **Backend e database:** Supabase (PostgreSQL).
+- **Aggiornamenti in tempo reale:** Supabase Realtime.
+- **Operazioni atomiche e autoritative:** funzioni SQL/RPC e, dove opportuno, Supabase Edge Functions.
+- **Distribuzione:** frontend web separato, integrabile in seguito nel sito TOM tramite una pagina dedicata o un incorporamento. Nessuna integrazione nel sito durante la fase di test.
+
+La scelta di Supabase è una proposta tecnica: per attivare il backend reale servirà creare/configurare il progetto Supabase e inserire le chiavi pubbliche nell'ambiente di sviluppo. Le chiavi segrete resteranno esclusivamente lato server.
+
+## Stati della partita
+
+- `waiting`: partita multipla disponibile; da 0 a 3 partecipanti.
+- `countdown`: raggiunti almeno 4 partecipanti; avvio pianificato a `starts_at`.
+- `active`: estrazioni in corso; nuovi ingressi disabilitati.
+- `finished`: estratti tutti i 90 numeri o partita conclusa secondo le regole.
+- `cancelled`: partita annullata dal sistema per errore o assenza di partecipanti secondo una policy da definire.
+
+La transizione da `waiting` a `countdown` deve essere atomica: due ingressi simultanei non devono avviare due timer. Il server salva un timestamp assoluto `starts_at`; i client mostrano il conto alla rovescia usando quel timestamp, senza affidarsi ai propri timer come fonte di verità.
+
+## Modello dati iniziale
+
+### games
+- `id` UUID
+- `mode` (`single` | `multi`)
+- `status`
+- `created_at`
+- `starts_at` nullable
+- `started_at` nullable
+- `finished_at` nullable
+- `current_draw_index`
+- `drawn_numbers` (sequenza ordinata dei numeri estratti)
+
+### players
+- `id` UUID
+- `game_id` UUID
+- `display_name`
+- `joined_at`
+- `session_token_hash` o altro identificatore di sessione non reversibile
+- `is_connected` / `last_seen_at` per presenza, se necessario
+
+### cards
+- `id` UUID
+- `game_id` UUID
+- `player_id` UUID
+- `card_data` JSONB
+- `created_at`
+
+### game_events
+- `id` UUID
+- `game_id` UUID
+- `event_type`
+- `payload` JSONB
+- `created_at`
+
+Le cartelle devono essere generate e assegnate dal server, con vincoli per evitare duplicazioni non volute nella stessa partita. La struttura esatta delle cartelle deve essere allineata al formato già usato nella versione TOM-BOLA offline.
+
+## Flusso di gioco
+
+1. Il client carica la lobby e riceve in tempo reale gli aggiornamenti delle partite disponibili.
+2. Il giocatore sceglie singola o multipla.
+3. Per la modalità singola il server crea la partita e assegna le cartelle.
+4. Per la modalità multipla il client entra in una partita `waiting`; se non esiste una partita disponibile e c'è uno slot libero, il server ne crea una.
+5. Il server assegna le cartelle e registra il partecipante.
+6. Al quarto partecipante, una transazione imposta `status=countdown` e `starts_at=now()+180 seconds`.
+7. Durante il conto alla rovescia sono ammessi altri ingressi.
+8. Una funzione server-side avvia la partita quando `starts_at` è trascorso.
+9. Il server estrae i numeri, registra la sequenza e pubblica gli eventi; i client aggiornano tabellone e cartelle.
+10. Il server verifica le combinazioni vincenti e chiude la partita secondo le regole.
+
+## Regole di sicurezza e correttezza
+
+- Il browser non decide né invia il numero estratto.
+- Il browser non può modificare lo stato della partita, la sequenza delle estrazioni o le cartelle assegnate.
+- Le operazioni di ingresso, creazione, estrazione e verifica vincite sono validate lato server.
+- Le policy RLS impediscono a un partecipante di modificare dati appartenenti ad altri.
+- Gli eventi Realtime notificano i cambiamenti, ma il database resta la fonte autorevole.
+- Non si inseriscono chiavi Supabase `service_role` nel frontend.
+
+## Fasi di lavoro
+
+1. **Fondazione:** repository separato in `/web`, struttura frontend e documentazione.
+2. **Lobby:** elenco partite, creazione automatica e limite di 3 slot.
+3. **Ingresso e cartelle:** sessione anonima, scelta nome, assegnazione cartelle personali.
+4. **Motore server:** timer, estrazioni automatiche e stato autoritativo.
+5. **Realtime:** sincronizzazione tabellone/cartelle e gestione disconnessioni.
+6. **Vincite e test:** verifica combinazioni, test multi-dispositivo e test di carico.
+7. **Pubblicazione:** solo dopo i test, integrazione nel sito TOM.
+
+## Questioni da chiudere prima del rilascio
+
+- Quante cartelle può avere ogni partecipante e come vengono selezionate.
+- Durata e intervallo delle estrazioni automatiche.
+- Cosa accade se un giocatore si disconnette.
+- Quando liberare uno slot dopo una partita terminata o abbandonata.
+- Regole esatte di assegnazione delle vincite in caso di più cartelle vincenti nello stesso turno.
+- Limite tecnico di partecipanti per partita dopo i test di carico.
