@@ -1,0 +1,190 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f5f2ec;
+  background: #101820;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(196, 50, 42, .16), transparent 34rem),
+    #101820;
+}
+
+button { font: inherit; }
+
+.shell {
+  width: min(1120px, calc(100% - 48px));
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.13);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 900;
+  letter-spacing: -.05em;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  color: #101820;
+  background: #f5f2ec;
+  font-size: 13px;
+  letter-spacing: -.04em;
+}
+
+.brand-name { font-size: 24px; }
+.brand-name small {
+  margin-left: 5px;
+  color: #e45b50;
+  font-size: 10px;
+  letter-spacing: .16em;
+}
+
+.top-note, .footer { color: #aab3b9; font-size: 12px; }
+
+.intro { padding: clamp(72px, 12vh, 132px) 0 52px; }
+.eyebrow {
+  margin: 0 0 16px;
+  color: #e45b50;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(48px, 8vw, 88px);
+  line-height: .98;
+  letter-spacing: -.075em;
+}
+h1 span { color: #e45b50; }
+.lead {
+  margin: 22px 0 0;
+  color: #c2c9cd;
+  font-size: clamp(16px, 2vw, 20px);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mode-card {
+  min-height: 230px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  color: inherit;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.mode-card:hover { transform: translateY(-2px); background: rgba(255,255,255,.075); }
+.mode-card.selected { border-color: #e45b50; background: rgba(228,91,80,.09); }
+.mode-index { color: #e45b50; font-size: 12px; font-weight: 800; }
+.mode-title {
+  margin-top: 24px;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+.mode-copy {
+  max-width: 330px;
+  margin-top: 8px;
+  color: #b7c0c5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mode-action {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  color: #f5f2ec;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mode-action b { color: #e45b50; font-size: 18px; }
+
+.selection-panel {
+  margin-top: 18px;
+  padding: 22px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+}
+.selection-panel h2 { margin: 0; font-size: 22px; letter-spacing: -.04em; }
+.selection-panel p:not(.eyebrow) {
+  margin: 8px 0 0;
+  color: #b7c0c5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.status-pill {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 99px;
+  color: #c2c9cd;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.footer {
+  margin-top: auto;
+  padding: 44px 0 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
+@media (max-width: 680px) {
+  .shell { width: min(100% - 32px, 540px); }
+  .topbar { height: 72px; }
+  .top-note { max-width: 130px; text-align: right; line-height: 1.4; }
+  .intro { padding: 76px 0 34px; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .mode-card { min-height: 205px; }
+  .selection-panel { align-items: flex-start; flex-direction: column; }
+  .footer { flex-direction: column; }
+}
