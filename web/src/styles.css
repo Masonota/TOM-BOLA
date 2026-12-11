@@ -316,6 +316,10 @@ h1 span { color: #e45b50; }
   font-size: 12px;
 }
 .account-strip strong { color: #f5f2ec; }
+.account-newsletter { display: inline-flex; align-items: center; gap: 7px; color: #d7dce0; cursor: pointer; }
+.account-newsletter input { accent-color: #ef554b; }
+.account-notice { margin: -7px 0 16px; color: #ffb3aa; font-size: 12px; }
+.account-strip .text-action:disabled { opacity: .4; cursor: default; }
 .text-action {
   padding: 4px 0;
   color: #ff9a90;
@@ -329,7 +333,8 @@ h1 span { color: #e45b50; }
   text-underline-offset: 3px;
 }
 @media (max-width: 680px) {
-  .account-strip { align-items: flex-start; }
+  .account-strip { align-items: flex-start; flex-wrap: wrap; }
+  .account-newsletter { flex-basis: 100%; }
 }
 
 
