@@ -46,11 +46,12 @@ type GameEvent = {
   created_at: string;
 };
 
-function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDrawEnabled, autoDrawIntervalSeconds, onBack }: {
+function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUserId, autoDrawEnabled, autoDrawIntervalSeconds, onBack }: {
   mode: Mode;
   gameId: string;
   status: string;
   card: TombolaCard;
+  cardNumber: number | null;
   userId: string;
   conductorUserId: string | null;
   autoDrawEnabled: boolean;
@@ -297,7 +298,7 @@ function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDr
       <div className="game-toolbar">
         <div>
           <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "PARTITA COLLETTIVA"}</p>
-          <h2>La tua cartella</h2>
+          <h2>La tua cartella{cardNumber ? ` · ${String(cardNumber).padStart(3, "0")}` : ""}</h2>
           <p className="muted">Partita {gameId.slice(0, 8)} · {isFinished ? "Terminata" : liveStatus === "active" ? "In corso" : liveStatus === "countdown" ? "In partenza" : "In attesa"}{mode === "multi" ? ` · ${isConductor ? "Sei il conduttore" : "Conduttore: altro partecipante"}` : ""}</p>
         </div>
         <button className="text-action" type="button" onClick={() => void handleBack()} disabled={leaveLoading}>{leaveLoading ? "Uscita…" : "Torna alla lobby"}</button>
@@ -418,7 +419,7 @@ export default function App() {
   const [joining, setJoining] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [joinedGame, setJoinedGame] = useState<{ id: string; status: string; conductor_user_id: string | null; auto_draw_enabled: boolean; auto_draw_interval_seconds: number } | null>(null);
+  const [joinedGame, setJoinedGame] = useState<{ id: string; status: string; conductor_user_id: string | null; auto_draw_enabled: boolean; auto_draw_interval_seconds: number; card_number: number | null } | null>(null);
   const [joinedCard, setJoinedCard] = useState<TombolaCard | null>(null);
   const restoringProfile = useRef(false);
 
@@ -600,13 +601,14 @@ export default function App() {
         p_display_name: displayName.trim() || profile.display_name,
       });
       if (joinError) throw joinError;
-      const result = data as { game?: { id: string; status: string; conductor_user_id?: string | null; auto_draw_enabled?: boolean; auto_draw_interval_seconds?: number }; card?: TombolaCard; reused_session?: boolean };
+      const result = data as { game?: { id: string; status: string; conductor_user_id?: string | null; auto_draw_enabled?: boolean; auto_draw_interval_seconds?: number }; card?: TombolaCard; card_number?: number; reused_session?: boolean };
       if (!result?.game) throw new Error("Risposta del server non valida.");
       setJoinedGame({
         ...result.game,
         conductor_user_id: result.game.conductor_user_id ?? null,
         auto_draw_enabled: result.game.auto_draw_enabled ?? false,
         auto_draw_interval_seconds: result.game.auto_draw_interval_seconds ?? 8,
+        card_number: result.card_number ?? null,
       });
       if (!result.card) throw new Error("La partita è stata creata, ma il server non ha restituito la cartella.");
       setJoinedCard(result.card);
@@ -753,7 +755,7 @@ export default function App() {
             </button>
           </section>
 
-          {joinedGame && joinedCard && profile && <GameBoard mode={mode ?? "single"} gameId={joinedGame.id} status={joinedGame.status} card={joinedCard} userId={profile.user_id} conductorUserId={joinedGame.conductor_user_id} autoDrawEnabled={joinedGame.auto_draw_enabled} autoDrawIntervalSeconds={joinedGame.auto_draw_interval_seconds} onBack={() => { setJoinedGame(null); setJoinedCard(null); setMessage(""); }} />}
+          {joinedGame && joinedCard && profile && <GameBoard mode={mode ?? "single"} gameId={joinedGame.id} status={joinedGame.status} card={joinedCard} cardNumber={joinedGame.card_number} userId={profile.user_id} conductorUserId={joinedGame.conductor_user_id} autoDrawEnabled={joinedGame.auto_draw_enabled} autoDrawIntervalSeconds={joinedGame.auto_draw_interval_seconds} onBack={() => { setJoinedGame(null); setJoinedCard(null); setMessage(""); }} />}
 
           {mode && !joinedGame && (
             <section className="selection-panel lobby-panel" aria-live="polite">
