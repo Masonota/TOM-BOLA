@@ -144,9 +144,13 @@ function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDr
     let active = true;
     const heartbeat = async () => {
       if (document.visibilityState !== "visible") return;
-      const { error: heartbeatError } = await supabase!.rpc("heartbeat_multi_game", { p_game_id: gameId });
-      if (!active) return;
-      setConnectionNotice(heartbeatError ? "Connessione instabile: tentativo di riconnessione…" : "");
+      try {
+        const { error: heartbeatError } = await supabase!.rpc("heartbeat_multi_game", { p_game_id: gameId });
+        if (!active) return;
+        setConnectionNotice(heartbeatError ? "Connessione instabile: tentativo di riconnessione…" : "");
+      } catch {
+        if (active) setConnectionNotice("Connessione instabile: tentativo di riconnessione…");
+      }
     };
     void heartbeat();
     const timer = window.setInterval(() => void heartbeat(), 25000);
@@ -164,9 +168,14 @@ function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDr
     const timer = window.setInterval(async () => {
       if (autoDrawBusy.current || document.visibilityState !== "visible") return;
       autoDrawBusy.current = true;
-      const { error: drawError } = await supabase!.rpc("draw_multi_number", { p_game_id: gameId });
-      if (drawError) setGameError(drawError.message);
-      autoDrawBusy.current = false;
+      try {
+        const { error: drawError } = await supabase!.rpc("draw_multi_number", { p_game_id: gameId });
+        if (drawError) setGameError(drawError.message);
+      } catch (caught) {
+        setGameError(caught instanceof Error ? caught.message : "Estrazione automatica non riuscita.");
+      } finally {
+        autoDrawBusy.current = false;
+      }
     }, Math.max(5, liveAutoInterval) * 1000);
     return () => window.clearInterval(timer);
   }, [mode, gameId, isConductor, liveAutoDraw, liveAutoInterval, liveStatus]);
@@ -238,7 +247,7 @@ function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDr
       setSingleDrawn((current) => [...current, next]);
       return;
     }
-    if (!supabase || liveStatus !== "active" || drawLoading) return;
+    if (!supabase || liveStatus !== "active" || drawLoading || !isConductor) return;
     setDrawLoading(true);
     setGameError("");
     try {
@@ -363,11 +372,11 @@ function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDr
           className="primary-action draw-button"
           type="button"
           onClick={() => void drawNext()}
-          disabled={drawLoading || isFinished || (mode === "single" ? remaining.length === 0 || drawLimitReached : liveStatus !== "active")}
+          disabled={drawLoading || isFinished || (mode === "single" ? remaining.length === 0 || drawLimitReached : liveStatus !== "active" || !isConductor)}
         >
           {mode === "single"
             ? drawLimitReached ? "Limite di estrazioni raggiunto" : remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai il prossimo numero"
-            : drawLoading ? "Estrazione…" : isFinished ? "Partita terminata" : liveStatus !== "active" ? "In attesa dell'avvio" : "Estrai il prossimo numero"}
+            : drawLoading ? "Estrazione…" : isFinished ? "Partita terminata" : liveStatus !== "active" ? "In attesa dell'avvio" : !isConductor ? "In attesa del conduttore" : "Estrai il prossimo numero"}
         </button>
       </div>
 
