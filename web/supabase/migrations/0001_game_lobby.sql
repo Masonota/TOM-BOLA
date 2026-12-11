@@ -318,3 +318,40 @@ $$;
 
 revoke all on function public.create_single_game(text) from public, anon;
 grant execute on function public.create_single_game(text) to authenticated;
+
+
+-- Uses the database clock, not a browser timer, to start games whose countdown expired.
+-- The lobby calls this RPC while open; a scheduled server invocation can be added for
+-- deployments where games must advance even when every browser tab is closed.
+create or replace function public.start_due_games()
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_game_id uuid;
+  v_started integer := 0;
+begin
+  for v_game_id in
+    select id
+    from public.games
+    where status = 'countdown' and starts_at <= now()
+    for update skip locked
+  loop
+    update public.games
+      set status = 'active', started_at = now()
+      where id = v_game_id and status = 'countdown' and starts_at <= now();
+
+    if found then
+      insert into public.game_events(game_id, event_type, payload)
+        values (v_game_id, 'game_started', jsonb_build_object('started_at', now()));
+      v_started := v_started + 1;
+    end if;
+  end loop;
+  return v_started;
+end;
+$$;
+
+revoke all on function public.start_due_games() from public;
+grant execute on function public.start_due_games() to anon, authenticated;
