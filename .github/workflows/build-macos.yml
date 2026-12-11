@@ -46,6 +46,11 @@ jobs:
           DMG=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
           test -n "$DMG"
           test -s "$DMG"
+          APP=$(find src-tauri/target/universal-apple-darwin/release/bundle/macos -maxdepth 1 -type d -name '*.app' -print -quit)
+          test -n "$APP"
+          APP_BIN=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f -perm -111 -print -quit)
+          test -n "$APP_BIN"
+          lipo -verify_arch arm64 x86_64 "$APP_BIN"
           hdiutil verify "$DMG"
           shasum -a 256 "$DMG"
 
