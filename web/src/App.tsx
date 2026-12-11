@@ -27,6 +27,14 @@ type PlayerProfile = {
 type TombolaCard = (number | null)[][];
 const MAX_SINGLE_DRAWS = 30;
 
+function formatCountdown(startsAt: string | null): string {
+  if (!startsAt) return "Avvio in preparazione";
+  const seconds = Math.max(0, Math.ceil((new Date(startsAt).getTime() - Date.now()) / 1000));
+  if (seconds === 0) return "Avvio imminente";
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  return `Partenza tra ${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+}
 
 const PENDING_REGISTRATION_KEY = "tom-bola-pending-registration";
 const PRIVACY_NOTICE_VERSION = "draft-1";
@@ -644,10 +652,10 @@ export default function App() {
                   {games.map((game) => (
                     <div className="lobby-game" key={game.id}>
                       <span className={`game-state ${game.status}`}>{game.status === "countdown" ? "In partenza" : "In attesa"}</span>
-                      <strong>{game.player_count} {game.player_count === 1 ? "giocatore" : "giocatori"}</strong>
-                      {game.status === "countdown" && game.starts_at && (
-                        <span className="muted">Avvio programmato: {new Date(game.starts_at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>
-                      )}
+                      <div className="lobby-game-info">
+                        <strong>{game.player_count} / 4 giocatori</strong>
+                        <span className="muted">{game.status === "countdown" ? formatCountdown(game.starts_at) : `Ne servono ancora ${Math.max(0, 4 - game.player_count)} per partire`}</span>
+                      </div>
                     </div>
                   ))}
                   <p className="muted small-note">Massimo 3 partite collettive contemporanee. Una partita parte al quarto giocatore, con 3 minuti di attesa.</p>
