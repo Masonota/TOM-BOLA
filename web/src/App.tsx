@@ -46,7 +46,7 @@ export default function App() {
   const [joinedGame, setJoinedGame] = useState<{ id: string; status: string } | null>(null);
   const restoringProfile = useRef(false);
 
-  const restoreProfile = useCallback(async (userId: string) => {
+  const restoreProfile = useCallback(async (userId: string, userMetadata?: Record<string, unknown>) => {
     if (!supabase || restoringProfile.current) return;
     restoringProfile.current = true;
     try {
@@ -72,17 +72,38 @@ export default function App() {
         setProfile(data as PlayerProfile);
         setDisplayName(data.display_name);
       } else {
-        const { data, error: profileError } = await supabase
+        const { data: existingProfile, error: profileError } = await supabase
           .from("player_profiles")
           .select("user_id,display_name,newsletter_opt_in")
           .eq("user_id", userId)
           .maybeSingle();
         if (profileError) throw profileError;
-        if (data) {
-          setProfile(data as PlayerProfile);
-          setDisplayName(data.display_name);
+        if (existingProfile) {
+          setProfile(existingProfile as PlayerProfile);
+          setDisplayName(existingProfile.display_name);
         } else {
-          setProfile(null);
+          const registration = userMetadata?.tom_bola_registration as PendingRegistration | undefined;
+          if (registration?.displayName && registration.privacyAcknowledgedAt && registration.termsAcceptedAt) {
+            const { data, error: saveError } = await supabase
+              .from("player_profiles")
+              .upsert({
+                user_id: userId,
+                display_name: registration.displayName,
+                privacy_notice_acknowledged_at: registration.privacyAcknowledgedAt,
+                terms_accepted_at: registration.termsAcceptedAt,
+                terms_version: registration.termsVersion,
+                newsletter_opt_in: registration.newsletterOptIn === true,
+                newsletter_consent_at: registration.newsletterOptIn === true ? registration.newsletterConsentAt : null,
+                updated_at: new Date().toISOString(),
+              })
+              .select("user_id,display_name,newsletter_opt_in")
+              .single();
+            if (saveError) throw saveError;
+            setProfile(data as PlayerProfile);
+            setDisplayName(data.display_name);
+          } else {
+            setProfile(null);
+          }
         }
       }
     } catch (caught) {
@@ -99,12 +120,12 @@ export default function App() {
       return;
     }
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user) void restoreProfile(data.session.user.id);
+      if (data.session?.user) void restoreProfile(data.session.user.id, data.session.user.user_metadata);
       else setAuthLoading(false);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session?.user) {
-        window.setTimeout(() => void restoreProfile(session.user.id), 0);
+        window.setTimeout(() => void restoreProfile(session.user.id, session.user.user_metadata), 0);
       }
       if (event === "SIGNED_OUT") setProfile(null);
     });
@@ -171,7 +192,11 @@ export default function App() {
       window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(pending));
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: pending.email,
-        options: { emailRedirectTo: window.location.origin, shouldCreateUser: true },
+        options: {
+          emailRedirectTo: window.location.origin,
+          shouldCreateUser: true,
+          data: { tom_bola_registration: pending },
+        },
       });
       if (otpError) throw otpError;
       setLinkSent(true);
