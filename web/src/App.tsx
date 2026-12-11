@@ -24,6 +24,7 @@ type PlayerProfile = {
   newsletter_opt_in: boolean;
 };
 type TombolaCard = (number | null)[][];
+const MAX_SINGLE_DRAWS = 30;
 
 
 const PENDING_REGISTRATION_KEY = "tom-bola-pending-registration";
@@ -38,13 +39,14 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
 }) {
   const [drawn, setDrawn] = useState<number[]>([]);
   const remaining = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
+  const drawLimitReached = drawn.length >= MAX_SINGLE_DRAWS;
   const last = drawn[drawn.length - 1];
   const marked = new Set(drawn);
   const cardNumbers = card.flat().filter((n): n is number => typeof n === "number");
   const completedRows = card.map((row) => row.filter((n): n is number => typeof n === "number").filter((n) => marked.has(n)).length);
   const cardHits = cardNumbers.filter((n) => marked.has(n)).length;
   const drawNext = () => {
-    if (mode !== "single" || remaining.length === 0) return;
+    if (mode !== "single" || remaining.length === 0 || drawn.length >= MAX_SINGLE_DRAWS) return;
     const next = remaining[Math.floor(Math.random() * remaining.length)];
     setDrawn((current) => [...current, next]);
   };
@@ -80,7 +82,7 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
         <div className="last-draw">
           <span className="muted">ULTIMO NUMERO</span>
           <strong>{last ?? "—"}</strong>
-          <span className="muted">{drawn.length} su 90 estratti</span>
+          <span className="muted">{drawn.length} su {MAX_SINGLE_DRAWS} estrazioni consentite</span>
         </div>
         {mode === "single" ? (
           <button className="primary-action draw-button" type="button" onClick={drawNext} disabled={remaining.length === 0}>
@@ -92,14 +94,14 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
       </div>
 
       <div className="drawn-board">
-        <div className="drawn-heading"><h3>Numeri estratti</h3><span className="muted">{drawn.length} / 90</span></div>
+        <div className="drawn-heading"><h3>Numeri estratti</h3><span className="muted">{drawn.length} / {MAX_SINGLE_DRAWS}</span></div>
         <div className="number-grid">
           {Array.from({ length: 90 }, (_, i) => i + 1).map((number) => (
             <span className={`number-chip ${marked.has(number) ? "drawn" : ""} ${number === last ? "latest" : ""}`} key={number}>{number}</span>
           ))}
         </div>
       </div>
-      <p className="muted game-disclaimer">
+      {mode === "single" && drawLimitReached && <p className="draw-limit-notice" role="status">Partita terminata: raggiunto il limite di {MAX_SINGLE_DRAWS} estrazioni.</p>}\n      <p className="muted game-disclaimer">
         {mode === "single"
           ? "Modalità di prova: le estrazioni sono locali a questa schermata e non vengono condivise né salvate sul server."
           : "La cartella è assegnata. Il sistema di estrazione condivisa deve ancora essere collegato."}
