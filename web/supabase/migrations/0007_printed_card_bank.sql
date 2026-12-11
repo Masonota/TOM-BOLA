@@ -40,7 +40,7 @@ begin
       raise exception 'Each template row must contain exactly five numbers';
     end if;
     v_row := array_fill(null::integer, array[9]);
-    for v_number in select value::integer from jsonb_array_elements_text(v_row_values) as values(value) loop
+    for v_number in select value::integer from jsonb_array_elements_text(v_row_values) as row_numbers(value) loop
       if v_number < 1 or v_number > 90 then raise exception 'Invalid tombola number: %', v_number; end if;
       v_column := case when v_number < 10 then 0 when v_number = 90 then 8 else v_number / 10 end;
       if v_row[v_column + 1] is not null then
@@ -112,6 +112,7 @@ declare
   v_game public.games%rowtype;
   v_player public.players%rowtype;
   v_card jsonb;
+  v_template_number smallint;
   v_existing public.players%rowtype;
   v_active_slots integer;
 begin
@@ -137,10 +138,10 @@ begin
     select * into v_game from public.games where id = v_existing.game_id;
     update public.players set last_seen_at = now(), is_connected = true where id = v_existing.id;
     select * into v_player from public.players where id = v_existing.id;
-    select c.card_data into v_card from public.cards c
+    select c.card_data, c.template_number into v_card, v_template_number from public.cards c
       where c.player_id = v_player.id order by c.created_at limit 1;
     update public.games set conductor_user_id = case when conductor_user_id is null then v_user_id else conductor_user_id end where id = v_game.id returning * into v_game;
-    return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'reused_session', true);
+    return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'card_number', v_template_number, 'reused_session', true);
   end if;
 
   select * into v_game from public.games
@@ -164,6 +165,7 @@ begin
     returning * into v_player;
 
   v_card := public.assign_card_template(v_game.id, v_player.id);
+  select template_number into v_template_number from public.cards where player_id = v_player.id;
 
   update public.games
     set player_count = player_count + 1,
@@ -177,9 +179,10 @@ begin
       case when v_game.status = 'countdown' and v_game.player_count = 4 then 'countdown_started' else 'player_joined' end,
       jsonb_build_object('player_count', v_game.player_count, 'starts_at', v_game.starts_at));
 
-  return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'reused_session', false);
+  return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'card_number', v_template_number, 'reused_session', false);
 end;
 $$;
+
 
 revoke all on function public.join_multi_game(text) from public, anon;
 grant execute on function public.join_multi_game(text) to authenticated;
@@ -195,6 +198,7 @@ declare
   v_game public.games%rowtype;
   v_player public.players%rowtype;
   v_card jsonb;
+  v_template_number smallint;
 begin
   if v_user_id is null then raise exception 'Email registration required'; end if;
   if not exists (
@@ -214,9 +218,9 @@ begin
 
   if found then
     select * into v_game from public.games where id = v_player.game_id;
-    select c.card_data into v_card from public.cards c
+    select c.card_data, c.template_number into v_card, v_template_number from public.cards c
       where c.player_id = v_player.id order by c.created_at limit 1;
-    return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'reused_session', true);
+    return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'card_number', v_template_number, 'reused_session', true);
   end if;
 
   -- Individual games are not constrained by the public multi-game lobby slots.
@@ -226,15 +230,17 @@ begin
     values (v_game.id, v_user_id, trim(p_display_name)) returning * into v_player;
 
   v_card := public.assign_card_template(v_game.id, v_player.id);
+  select template_number into v_template_number from public.cards where player_id = v_player.id;
   insert into public.game_events(game_id, event_type, payload)
     values (v_game.id, 'single_game_created', jsonb_build_object('player_id', v_player.id));
 
-  return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'reused_session', false);
+  return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'card_number', v_template_number, 'reused_session', false);
 end;
 $$;
 
 revoke all on function public.join_multi_game(text) from public, anon;
 grant execute on function public.join_multi_game(text) to authenticated;
+
 
 revoke all on function public.create_single_game(text) from public, anon;
 grant execute on function public.create_single_game(text) to authenticated;
