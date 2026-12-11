@@ -325,6 +325,8 @@ export default function App() {
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
+  const [newsletterSaving, setNewsletterSaving] = useState(false);
+  const [accountNotice, setAccountNotice] = useState("");
   const [authLoading, setAuthLoading] = useState(true);
   const [sendingLink, setSendingLink] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
@@ -361,6 +363,7 @@ export default function App() {
         if (saveError) throw saveError;
         window.localStorage.removeItem(PENDING_REGISTRATION_KEY);
         setProfile(data as PlayerProfile);
+        setNewsletterOptIn(data.newsletter_opt_in);
         setDisplayName(data.display_name);
       } else {
         const { data: existingProfile, error: profileError } = await supabase
@@ -371,6 +374,7 @@ export default function App() {
         if (profileError) throw profileError;
         if (existingProfile) {
           setProfile(existingProfile as PlayerProfile);
+          setNewsletterOptIn(existingProfile.newsletter_opt_in);
           setDisplayName(existingProfile.display_name);
         } else {
           const registration = userMetadata?.tom_bola_registration as PendingRegistration | undefined;
@@ -391,6 +395,7 @@ export default function App() {
               .single();
             if (saveError) throw saveError;
             setProfile(data as PlayerProfile);
+            setNewsletterOptIn(data.newsletter_opt_in);
             setDisplayName(data.display_name);
           } else {
             setProfile(null);
@@ -532,6 +537,27 @@ export default function App() {
     }
   };
 
+  const saveNewsletterPreference = async () => {
+    if (!supabase || !profile || newsletterSaving) return;
+    setNewsletterSaving(true);
+    setAccountNotice("");
+    const { error: preferenceError } = await supabase
+      .from("player_profiles")
+      .update({
+        newsletter_opt_in: newsletterOptIn,
+        newsletter_consent_at: newsletterOptIn ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("user_id", profile.user_id);
+    if (preferenceError) {
+      setAccountNotice(`Non è stato possibile aggiornare la preferenza: ${preferenceError.message}`);
+    } else {
+      setProfile({ ...profile, newsletter_opt_in: newsletterOptIn });
+      setAccountNotice(newsletterOptIn ? "Iscrizione alla newsletter attivata." : "Iscrizione alla newsletter revocata.");
+    }
+    setNewsletterSaving(false);
+  };
+
   const signOut = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -614,8 +640,16 @@ export default function App() {
         <>
           <div className="account-strip">
             <span>Registrato come <strong>{profile.display_name}</strong></span>
+            <label className="account-newsletter">
+              <input type="checkbox" checked={newsletterOptIn} onChange={(event) => setNewsletterOptIn(event.target.checked)} />
+              <span>Ricevi notizie da TOM</span>
+            </label>
+            <button className="text-action" type="button" onClick={() => void saveNewsletterPreference()} disabled={newsletterSaving || newsletterOptIn === profile.newsletter_opt_in}>
+              {newsletterSaving ? "Salvataggio…" : "Salva preferenza"}
+            </button>
             <button className="text-action" type="button" onClick={() => void signOut()}>Esci</button>
           </div>
+          {accountNotice && <p className="account-notice" role="status">{accountNotice}</p>}
           <section className="mode-grid" aria-label="Scegli la modalità di gioco">
             <button className={`mode-card ${mode === "single" ? "selected" : ""}`} onClick={() => { setMode("single"); setJoinedGame(null); setJoinedCard(null); setError(""); setMessage(""); }} type="button">
               <span className="mode-index">01</span>
