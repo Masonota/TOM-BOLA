@@ -85,8 +85,8 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
           <span className="muted">{drawn.length} su {MAX_SINGLE_DRAWS} estrazioni consentite</span>
         </div>
         {mode === "single" ? (
-          <button className="primary-action draw-button" type="button" onClick={drawNext} disabled={remaining.length === 0}>
-            {remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai il prossimo numero"}
+          <button className="primary-action draw-button" type="button" onClick={drawNext} disabled={remaining.length === 0 || drawLimitReached}>
+            {drawLimitReached ? "Limite di estrazioni raggiunto" : remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai il prossimo numero"}
           </button>
         ) : (
           <p className="muted">In attesa delle estrazioni condivise della partita.</p>
