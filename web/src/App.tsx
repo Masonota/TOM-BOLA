@@ -23,6 +23,8 @@ export default function App() {
   const loadLobby = useCallback(async () => {
     if (!supabase) return;
     setLoadingLobby(true);
+    const { error: startError } = await supabase.rpc("start_due_games");
+    if (startError) setError(startError.message);
     const { data, error: lobbyError } = await supabase
       .from("games")
       .select("id,status,player_count,created_at,starts_at")
@@ -43,7 +45,7 @@ export default function App() {
         void loadLobby();
       })
       .subscribe();
-    const refresh = window.setInterval(() => void loadLobby(), 12000);
+    const refresh = window.setInterval(() => void loadLobby(), 4000);
     return () => {
       window.clearInterval(refresh);
       void supabase?.removeChannel(channel);
