@@ -70,7 +70,7 @@ La build automatica verifica TypeScript e compilazione Vite; non sostituisce que
 
 ## Da completare
 
-- Gestione delle disconnessioni improvvise e dei timeout: l'uscita volontaria è gestita, ma la chiusura del browser o la perdita della connessione non liberano automaticamente uno slot.
+- Verifica runtime dei timeout, del rientro e del passaggio del ruolo di conduttore con più sessioni reali.
 - Flusso di cancellazione account e dei relativi dati.
 - Verifica runtime dell'assegnazione delle 100 cartelle stampate su più sessioni.
 
