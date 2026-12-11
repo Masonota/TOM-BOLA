@@ -23,11 +23,92 @@ type PlayerProfile = {
   display_name: string;
   newsletter_opt_in: boolean;
 };
+type TombolaCard = (number | null)[][];
+
 
 const PENDING_REGISTRATION_KEY = "tom-bola-pending-registration";
 const PRIVACY_NOTICE_VERSION = "draft-1";
 
-export default function App() {
+export default function GameBoard({ mode, gameId, status, card, onBack }: {
+  mode: Mode;
+  gameId: string;
+  status: string;
+  card: TombolaCard;
+  onBack: () => void;
+}) {
+  const [drawn, setDrawn] = useState<number[]>([]);
+  const remaining = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
+  const last = drawn[drawn.length - 1];
+  const marked = new Set(drawn);
+  const cardNumbers = card.flat().filter((n): n is number => typeof n === "number");
+  const completedRows = card.map((row) => row.filter((n): n is number => typeof n === "number").filter((n) => marked.has(n)).length);
+  const cardHits = cardNumbers.filter((n) => marked.has(n)).length;
+  const drawNext = () => {
+    if (mode !== "single" || remaining.length === 0) return;
+    const next = remaining[Math.floor(Math.random() * remaining.length)];
+    setDrawn((current) => [...current, next]);
+  };
+
+  return (
+    <section className="game-screen">
+      <div className="game-toolbar">
+        <div>
+          <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "PARTITA COLLETTIVA"}</p>
+          <h2>La tua cartella</h2>
+          <p className="muted">Partita {gameId.slice(0, 8)} · {status === "active" ? "In corso" : status === "countdown" ? "In partenza" : "In attesa"}</p>
+        </div>
+        <button className="text-action" type="button" onClick={onBack}>Torna alla lobby</button>
+      </div>
+
+      <div className="card-board" aria-label="Cartella della tombola">
+        {card.map((row, rowIndex) => (
+          <div className="card-row" key={rowIndex}>
+            {row.map((number, colIndex) => (
+              <div className={`card-cell ${number === null ? "empty" : marked.has(number) ? "hit" : ""}`} key={colIndex}>
+                {number ?? ""}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="card-progress">
+        <span><strong>{cardHits}/15</strong> numeri usciti sulla tua cartella</span>
+        <span>{completedRows.filter((count) => count === 5).length} cinquine completate</span>
+      </div>
+
+      <div className="draw-panel">
+        <div className="last-draw">
+          <span className="muted">ULTIMO NUMERO</span>
+          <strong>{last ?? "—"}</strong>
+          <span className="muted">{drawn.length} su 90 estratti</span>
+        </div>
+        {mode === "single" ? (
+          <button className="primary-action draw-button" type="button" onClick={drawNext} disabled={remaining.length === 0}>
+            {remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai il prossimo numero"}
+          </button>
+        ) : (
+          <p className="muted">In attesa delle estrazioni condivise della partita.</p>
+        )}
+      </div>
+
+      <div className="drawn-board">
+        <div className="drawn-heading"><h3>Numeri estratti</h3><span className="muted">{drawn.length} / 90</span></div>
+        <div className="number-grid">
+          {Array.from({ length: 90 }, (_, i) => i + 1).map((number) => (
+            <span className={`number-chip ${marked.has(number) ? "drawn" : ""} ${number === last ? "latest" : ""}`} key={number}>{number}</span>
+          ))}
+        </div>
+      </div>
+      <p className="muted game-disclaimer">
+        {mode === "single"
+          ? "Modalità di prova: le estrazioni sono locali a questa schermata e non vengono condivise né salvate sul server."
+          : "La cartella è assegnata. Il sistema di estrazione condivisa deve ancora essere collegato."}
+      </p>
+    </section>
+  );
+}
+
+function App() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -44,6 +125,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [joinedGame, setJoinedGame] = useState<{ id: string; status: string } | null>(null);
+  const [joinedCard, setJoinedCard] = useState<TombolaCard | null>(null);
   const restoringProfile = useRef(false);
 
   const restoreProfile = useCallback(async (userId: string, userMetadata?: Record<string, unknown>) => {
@@ -221,9 +303,11 @@ export default function App() {
         p_display_name: displayName.trim() || profile.display_name,
       });
       if (joinError) throw joinError;
-      const result = data as { game?: { id: string; status: string }; reused_session?: boolean };
+      const result = data as { game?: { id: string; status: string }; card?: TombolaCard; reused_session?: boolean };
       if (!result?.game) throw new Error("Risposta del server non valida.");
       setJoinedGame(result.game);
+      if (!result.card) throw new Error("La partita è stata creata, ma il server non ha restituito la cartella.");
+      setJoinedCard(result.card);
       setMessage(
         mode === "single"
           ? result.reused_session ? "Hai già una partita individuale in corso." : "Partita individuale creata. La cartella è stata assegnata."
@@ -245,6 +329,7 @@ export default function App() {
     setProfile(null);
     setMode(null);
     setJoinedGame(null);
+    setJoinedCard(null);
     setMessage("");
   };
 
@@ -323,13 +408,13 @@ export default function App() {
             <button className="text-action" type="button" onClick={() => void signOut()}>Esci</button>
           </div>
           <section className="mode-grid" aria-label="Scegli la modalità di gioco">
-            <button className={`mode-card ${mode === "single" ? "selected" : ""}`} onClick={() => { setMode("single"); setJoinedGame(null); setError(""); setMessage(""); }} type="button">
+            <button className={`mode-card ${mode === "single" ? "selected" : ""}`} onClick={() => { setMode("single"); setJoinedGame(null); setJoinedCard(null); setError(""); setMessage(""); }} type="button">
               <span className="mode-index">01</span>
               <span className="mode-title">Gioca da solo</span>
               <span className="mode-copy">Una partita individuale, con avvio immediato.</span>
               <span className="mode-action">Scegli questa modalità <b>→</b></span>
             </button>
-            <button className={`mode-card ${mode === "multi" ? "selected" : ""}`} onClick={() => { setMode("multi"); setJoinedGame(null); setError(""); setMessage(""); }} type="button">
+            <button className={`mode-card ${mode === "multi" ? "selected" : ""}`} onClick={() => { setMode("multi"); setJoinedGame(null); setJoinedCard(null); setError(""); setMessage(""); }} type="button">
               <span className="mode-index">02</span>
               <span className="mode-title">Gioca in compagnia</span>
               <span className="mode-copy">Entra in una partita pubblica. Si parte da 4 giocatori.</span>
@@ -337,7 +422,9 @@ export default function App() {
             </button>
           </section>
 
-          {mode && (
+          {joinedGame && joinedCard && <GameBoard mode={mode ?? "single"} gameId={joinedGame.id} status={joinedGame.status} card={joinedCard} onBack={() => { setJoinedGame(null); setJoinedCard(null); setMessage(""); }} />}
+
+          {mode && !joinedGame && (
             <section className="selection-panel lobby-panel" aria-live="polite">
               <div className="lobby-heading">
                 <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "LOBBY PUBBLICA"}</p>
