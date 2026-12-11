@@ -253,3 +253,68 @@ begin
 exception when duplicate_object then null;
 when undefined_object then null;
 end $$;
+
+
+create or replace function public.create_single_game(p_display_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_game public.games%rowtype;
+  v_player public.players%rowtype;
+  v_card jsonb;
+  v_active_slots integer;
+begin
+  if v_user_id is null then
+    raise exception 'Anonymous sign-in required';
+  end if;
+  if p_display_name is null or char_length(trim(p_display_name)) not between 1 and 32 then
+    raise exception 'Display name must contain 1 to 32 characters';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('tom-bola-multi-lobby'));
+
+  select p.* into v_player
+  from public.players p
+  join public.games g on g.id = p.game_id
+  where p.user_id = v_user_id and g.mode = 'single' and g.status = 'active'
+  order by p.joined_at desc
+  limit 1;
+
+  if found then
+    select * into v_game from public.games where id = v_player.game_id;
+    select c.card_data into v_card from public.cards c where c.player_id = v_player.id order by c.created_at limit 1;
+    return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'reused_session', true);
+  end if;
+
+  select count(*) into v_active_slots
+  from public.games
+  where status in ('waiting', 'countdown', 'active');
+  if v_active_slots >= 3 then
+    raise exception 'All three game slots are currently occupied';
+  end if;
+
+  insert into public.games(mode, status, started_at)
+    values ('single', 'active', now())
+    returning * into v_game;
+
+  insert into public.players(game_id, user_id, display_name)
+    values (v_game.id, v_user_id, trim(p_display_name))
+    returning * into v_player;
+
+  v_card := public.generate_tombola_card();
+  insert into public.cards(game_id, player_id, card_data)
+    values (v_game.id, v_player.id, v_card);
+
+  insert into public.game_events(game_id, event_type, payload)
+    values (v_game.id, 'single_game_created', jsonb_build_object('player_id', v_player.id));
+
+  return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'reused_session', false);
+end;
+$$;
+
+revoke all on function public.create_single_game(text) from public, anon;
+grant execute on function public.create_single_game(text) to authenticated;
