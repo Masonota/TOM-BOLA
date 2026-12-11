@@ -14,7 +14,7 @@ Applicazione web separata dall'app desktop TOM-BOLA.
 1. Crea un progetto Supabase dedicato a TOM-BOLA Web.
 2. In Authentication > Providers abilita l'accesso **Email** e configura l'invio dei link di accesso. L'accesso anonimo non è più usato.
 3. In Authentication > URL Configuration aggiungi gli URL locali e quelli del futuro ambiente di test tra i redirect consentiti.
-4. Applica in ordine le migrazioni `0001_game_lobby.sql`, `0002_email_registration.sql` e `0003_multiplayer_draws.sql`, `0004_persistent_scheduler.sql` e `0005_voluntary_game_exit.sql` con Supabase CLI (`supabase link` e `supabase db push`), oppure esegui i file SQL nell'editor Supabase nello stesso ordine.
+4. Applica in ordine le migrazioni `0001_game_lobby.sql`, `0002_email_registration.sql` e `0003_multiplayer_draws.sql`, `0004_persistent_scheduler.sql` e `0005_voluntary_game_exit.sql` e `0006_presence_and_conductor.sql` con Supabase CLI (`supabase link` e `supabase db push`), oppure esegui i file SQL nell'editor Supabase nello stesso ordine.
 5. Verifica che le tabelle `games` e `game_events` siano incluse nella publication `supabase_realtime`.
 6. Copia `.env.example` in `.env.local` e inserisci Project URL e publishable/anon key. Non inserire mai la `service_role` key nel frontend.
 
@@ -48,6 +48,9 @@ npm run dev
 - Rilevamento lato database di ambo, terno, quaterna, cinquina e tombola per tutte le cartelle.
 - Annuncio in tempo reale delle combinazioni vincenti e chiusura della partita alla tombola.
 - Archivio delle estrazioni e degli eventi di partita in `game_events`.
+- Presenza multiplayer: heartbeat ogni 25 secondi, timeout per sessioni inattive e rimozione dei giocatori non più collegati nelle lobby in attesa; le partite già avviate conservano cartella e partecipante per consentire il rientro.
+- Ruolo del conduttore: assegnato al primo partecipante, trasferito se si disconnette; solo il conduttore può estrarre e avviare o fermare l’estrazione automatica.
+- Una cartella per giocatore nella versione attuale.
 - Uscita volontaria dalla lobby: elimina il partecipante e la sua cartella dalle partite non ancora iniziate, aggiorna il conteggio e annulla il conto alla rovescia se i giocatori scendono sotto quattro. Nelle partite già avviate conserva la partecipazione e la cartella per consentire il rientro.
 - Invito alla donazione TOM a comparsa casuale, con frequenza limitata e indipendente per ogni giocatore.
 
@@ -69,8 +72,17 @@ La build automatica verifica TypeScript e compilazione Vite; non sostituisce que
 - Gestione delle disconnessioni improvvise e dei timeout: l'uscita volontaria è gestita, ma la chiusura del browser o la perdita della connessione non liberano automaticamente uno slot.
 - Flusso di gestione/revoca del consenso newsletter e cancellazione account.
 - Verifica della generazione delle cartelle rispetto all'algoritmo dell'app desktop.
-- Definizione del numero di cartelle per giocatore.
+- Eventuale supporto a più cartelle per giocatore, da valutare dopo i test: la versione iniziale mantiene una cartella per partecipante.
 - Test multi-dispositivo e test di carico.
-- Estrazione automatica temporizzata e gestione del ruolo di chi conduce la partita.
+- Verifica dell’estrazione automatica temporizzata con il browser del conduttore attivo.
 
 Il sito TOM non è ancora collegato: questa versione resta un ambiente di sviluppo separato.
+
+
+## Test di integrità delle cartelle
+
+Dopo aver applicato le migrazioni, eseguire in Supabase SQL Editor il file `supabase/tests/card_generation.sql`. Il test genera 500 cartelle e verifica struttura 3×9, 15 numeri, cinque numeri per riga, ordinamento, intervalli per colonna e assenza di duplicati nella stessa cartella.
+
+## Presenza e conduzione
+
+La migrazione 0006 aggiunge heartbeat e pulizia schedulata. I giocatori inattivi da oltre 120 secondi vengono rimossi dalle lobby in attesa; nelle partite avviate restano associati alla cartella ma risultano disconnessi. Il conduttore è il primo partecipante collegato. L’estrazione automatica viene eseguita dalla sessione browser del conduttore a intervalli di 8 secondi; se il conduttore si disconnette, il sistema trasferisce il ruolo e interrompe l’automatismo fino a un nuovo avvio.
