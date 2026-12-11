@@ -31,6 +31,13 @@ const MAX_SINGLE_DRAWS = 30;
 const PENDING_REGISTRATION_KEY = "tom-bola-pending-registration";
 const PRIVACY_NOTICE_VERSION = "draft-1";
 
+type GameEvent = {
+  id: number;
+  event_type: string;
+  payload: Record<string, unknown>;
+  created_at: string;
+};
+
 function GameBoard({ mode, gameId, status, card, onBack }: {
   mode: Mode;
   gameId: string;
@@ -38,9 +45,68 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   card: TombolaCard;
   onBack: () => void;
 }) {
-  const [drawn, setDrawn] = useState<number[]>([]);
+  const [singleDrawn, setSingleDrawn] = useState<number[]>([]);
+  const [gameEvents, setGameEvents] = useState<GameEvent[]>([]);
+  const [drawLoading, setDrawLoading] = useState(false);
+  const [gameError, setGameError] = useState("");
+  const [liveStatus, setLiveStatus] = useState(status);
+
+  const applyEvent = useCallback((event: GameEvent) => {
+    setGameEvents((current) => current.some((item) => item.id === event.id)
+      ? current
+      : [...current, event].sort((a, b) => a.id - b.id));
+    if (event.event_type === "game_started") setLiveStatus("active");
+    if (event.event_type === "game_finished") setLiveStatus("finished");
+  }, []);
+
+  useEffect(() => {
+    if (mode !== "multi" || !supabase) return;
+    let active = true;
+    const channel = supabase
+      .channel(`tom-bola-game-${gameId}`)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "game_events",
+        filter: `game_id=eq.${gameId}`,
+      }, (change) => {
+        if (active) applyEvent(change.new as GameEvent);
+      })
+      .subscribe();
+
+    const loadEvents = async () => {
+      const { data, error: eventsError } = await supabase!
+        .from("game_events")
+        .select("id,event_type,payload,created_at")
+        .eq("game_id", gameId)
+        .order("id", { ascending: true });
+      if (!active) return;
+      if (eventsError) setGameError(eventsError.message);
+      else (data ?? []).forEach((event) => applyEvent(event as GameEvent));
+    };
+
+    const advanceCountdown = async () => {
+      const { error: startError } = await supabase!.rpc("start_due_games");
+      if (startError && active) setGameError(startError.message);
+    };
+    void loadEvents();
+    void advanceCountdown();
+    const refresh = window.setInterval(() => void advanceCountdown(), 4000);
+
+    return () => {
+      active = false;
+      window.clearInterval(refresh);
+      void supabase?.removeChannel(channel);
+    };
+  }, [mode, gameId, applyEvent]);
+
+  const multiDrawEvent = [...gameEvents].reverse().find((event) => event.event_type === "number_drawn");
+  const sharedDrawn = Array.isArray(multiDrawEvent?.payload.drawn_numbers)
+    ? (multiDrawEvent!.payload.drawn_numbers as number[])
+    : [];
+  const drawn = mode === "single" ? singleDrawn : sharedDrawn;
   const remaining = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
-  const drawLimitReached = drawn.length >= MAX_SINGLE_DRAWS;
+  const drawLimitReached = mode === "single" && drawn.length >= MAX_SINGLE_DRAWS;
   const last = drawn[drawn.length - 1];
   const marked = new Set(drawn);
   const cardNumbers = card.flat().filter((n): n is number => typeof n === "number");
@@ -62,11 +128,29 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   if (cardNumbers.length === 15 && cardHits === 15) {
     achievements.push({ id: "tombola", label: "Tombola", row: 0 });
   }
-  const drawNext = () => {
-    if (mode !== "single" || remaining.length === 0 || drawn.length >= MAX_SINGLE_DRAWS) return;
-    const next = remaining[Math.floor(Math.random() * remaining.length)];
-    setDrawn((current) => [...current, next]);
+
+  const drawNext = async () => {
+    if (mode === "single") {
+      if (remaining.length === 0 || drawLimitReached) return;
+      const next = remaining[Math.floor(Math.random() * remaining.length)];
+      setSingleDrawn((current) => [...current, next]);
+      return;
+    }
+    if (!supabase || liveStatus !== "active" || drawLoading) return;
+    setDrawLoading(true);
+    setGameError("");
+    try {
+      const { error: drawError } = await supabase.rpc("draw_multi_number", { p_game_id: gameId });
+      if (drawError) throw drawError;
+    } catch (caught) {
+      setGameError(caught instanceof Error ? caught.message : "Estrazione non riuscita.");
+    } finally {
+      setDrawLoading(false);
+    }
   };
+
+  const prizes = gameEvents.filter((event) => event.event_type === "prize_won");
+  const isFinished = liveStatus === "finished" || gameEvents.some((event) => event.event_type === "game_finished");
 
   return (
     <section className="game-screen">
@@ -74,7 +158,7 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
         <div>
           <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "PARTITA COLLETTIVA"}</p>
           <h2>La tua cartella</h2>
-          <p className="muted">Partita {gameId.slice(0, 8)} · {status === "active" ? "In corso" : status === "countdown" ? "In partenza" : "In attesa"}</p>
+          <p className="muted">Partita {gameId.slice(0, 8)} · {isFinished ? "Terminata" : liveStatus === "active" ? "In corso" : liveStatus === "countdown" ? "In partenza" : "In attesa"}</p>
         </div>
         <button className="text-action" type="button" onClick={onBack}>Torna alla lobby</button>
       </div>
@@ -95,7 +179,7 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
         <span>{achievements.filter((item) => item.label === "Cinquina").length} cinquine</span>
       </div>
 
-      {achievements.length > 0 && (
+      {mode === "single" && achievements.length > 0 && (
         <div className="achievement-panel" aria-live="polite">
           <strong>{achievements.some((item) => item.label === "Tombola") ? "TOMBOLA!" : "Combinazioni realizzate"}</strong>
           <div className="achievement-list">
@@ -107,6 +191,21 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
           </div>
         </div>
       )}
+
+      {mode === "multi" && prizes.length > 0 && (
+        <div className="achievement-panel" aria-live="polite">
+          <strong>Combinazioni annunciate</strong>
+          <div className="achievement-list">
+            {prizes.map((event) => (
+              <span className={event.payload.prize === "Tombola" ? "achievement tombola" : "achievement"} key={event.id}>
+                {String(event.payload.display_name)} · {String(event.payload.prize)}
+                {event.payload.row ? ` · riga ${String(event.payload.row)}` : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {last && stories[last] && (
         <aside className="story-panel">
           <div className="story-number">IL NUMERO {last}</div>
@@ -118,29 +217,34 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
         <div className="last-draw">
           <span className="muted">ULTIMO NUMERO</span>
           <strong>{last ?? "—"}</strong>
-          <span className="muted">{drawn.length} su {MAX_SINGLE_DRAWS} estrazioni consentite</span>
+          <span className="muted">{mode === "single" ? `${drawn.length} su ${MAX_SINGLE_DRAWS} estrazioni consentite` : `${drawn.length} numeri estratti`}</span>
         </div>
-        {mode === "single" ? (
-          <button className="primary-action draw-button" type="button" onClick={drawNext} disabled={remaining.length === 0 || drawLimitReached}>
-            {drawLimitReached ? "Limite di estrazioni raggiunto" : remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai il prossimo numero"}
-          </button>
-        ) : (
-          <p className="muted">In attesa delle estrazioni condivise della partita.</p>
-        )}
+        <button
+          className="primary-action draw-button"
+          type="button"
+          onClick={() => void drawNext()}
+          disabled={drawLoading || isFinished || (mode === "single" ? remaining.length === 0 || drawLimitReached : liveStatus !== "active")}
+        >
+          {mode === "single"
+            ? drawLimitReached ? "Limite di estrazioni raggiunto" : remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai il prossimo numero"
+            : drawLoading ? "Estrazione…" : isFinished ? "Partita terminata" : liveStatus !== "active" ? "In attesa dell'avvio" : "Estrai il prossimo numero"}
+        </button>
       </div>
 
       <div className="drawn-board">
-        <div className="drawn-heading"><h3>Numeri estratti</h3><span className="muted">{drawn.length} / {MAX_SINGLE_DRAWS}</span></div>
+        <div className="drawn-heading"><h3>Numeri estratti</h3><span className="muted">{drawn.length} / 90</span></div>
         <div className="number-grid">
           {Array.from({ length: 90 }, (_, i) => i + 1).map((number) => (
             <span className={`number-chip ${marked.has(number) ? "drawn" : ""} ${number === last ? "latest" : ""}`} key={number}>{number}</span>
           ))}
         </div>
       </div>
-      {mode === "single" && drawLimitReached && <p className="draw-limit-notice" role="status">Partita terminata: raggiunto il limite di {MAX_SINGLE_DRAWS} estrazioni.</p>}\n      <p className="muted game-disclaimer">
+      {mode === "single" && drawLimitReached && <p className="draw-limit-notice" role="status">Partita terminata: raggiunto il limite di {MAX_SINGLE_DRAWS} estrazioni.</p>}
+      {mode === "multi" && gameError && <p className="error-note">{gameError}</p>}
+      <p className="muted game-disclaimer">
         {mode === "single"
           ? "Modalità di prova: le estrazioni sono locali a questa schermata e non vengono condivise né salvate sul server."
-          : "La cartella è assegnata. Il sistema di estrazione condivisa deve ancora essere collegato."}
+          : "Le estrazioni e le combinazioni vincenti sono condivise con tutti i partecipanti alla partita."}
       </p>
     </section>
   );
