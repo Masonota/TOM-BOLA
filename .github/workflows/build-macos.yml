@@ -1,0 +1,70 @@
+name: macOS DMG
+
+on:
+  push:
+    branches:
+      - revisione-testi-tauri
+  workflow_dispatch:
+
+concurrency:
+  group: macos-dmg-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build TOM-BOLA 1.0.0 macOS DMG
+    runs-on: macos-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Rust targets for Apple Silicon and Intel
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Fetch Rust dependencies
+        run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Install Tauri CLI 2
+        run: cargo install tauri-cli --version '^2' --locked
+
+      - name: Build and verify macOS DMG
+        run: |
+          cargo tauri build --target universal-apple-darwin --bundles dmg --config '{"version":"1.0.0"}'
+          DMG=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
+          test -n "$DMG"
+          test -s "$DMG"
+          hdiutil verify "$DMG"
+          MOUNT_POINT=$(mktemp -d)
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MOUNT_POINT"
+          cleanup() {
+            hdiutil detach "$MOUNT_POINT" -quiet || true
+            rmdir "$MOUNT_POINT" || true
+          }
+          trap cleanup EXIT
+          APP=$(find "$MOUNT_POINT" -maxdepth 2 -type d -name '*.app' -print -quit)
+          test -n "$APP"
+          APP_BIN=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f -perm -111 -print -quit)
+          test -n "$APP_BIN"
+          lipo -verify_arch arm64 x86_64 "$APP_BIN"
+          shasum -a 256 "$DMG"
+
+      - name: Upload macOS DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-1.0.0-macos-universal-dmg
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 30

@@ -64,8 +64,8 @@ const welcomeMarkup = `
       <div id="welcomeBrand" class="welcome-brand">${brandMarkup}</div>
       <h1 id="welcomeTitle" class="welcome-title">TOM – Tutti gli Occhi sul Mediterraneo</h1>
       <div class="welcome-copy">
-        <p>Un progetto di monitoraggio civile nel Mediterraneo centrale.</p>
-        <p>Siamo presenti in mare per osservare, documentare<br>e segnalare ciò che accade lungo le rotte della migrazione.<br>E quando la legge del mare lo impone, salviamo persone.</p>
+        <p>Una tombola solidale per sostenere TOM, un progetto di monitoraggio civile nel Mediterraneo centrale.</p>
+        <p>Siamo presenti in mare per osservare e documentare ciò che accade lungo le rotte della migrazione.<br>Quando rileviamo una situazione di pericolo, la segnaliamo a chi può intervenire.</p>
         <p class="welcome-emphasis">Il Mediterraneo non deve essere un mare invisibile.</p>
       </div>
       <div class="welcome-actions">
@@ -99,7 +99,7 @@ html = replaceOnce(
 );
 html = replaceOnce(
   html,
-  '<div style="font-size:12px;opacity:.75;margin-top:5px">Voce da presentatore · ritmo deciso</div>',
+  '<div style="font-size:12px;opacity:.75;margin-top:5px">Voce di conduzione · ritmo deciso</div>',
   '<div id="voiceStatus" role="status" aria-live="polite" style="font-size:12px;opacity:.75;margin-top:5px">Controllo delle voci italiane locali…</div>',
   'voice status element',
 );

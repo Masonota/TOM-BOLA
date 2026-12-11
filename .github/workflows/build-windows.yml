@@ -4,7 +4,12 @@ on:
   push:
     branches:
       - build/windows-ci-1.0.0
+      - revisione-testi-tauri
   workflow_dispatch:
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

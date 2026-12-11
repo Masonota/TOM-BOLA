@@ -27,7 +27,7 @@ pub fn run() {
                         "TOM – Tutti gli Occhi sul Mediterraneo\n\n",
                         "Una tombola per tenere gli occhi aperti sul Mediterraneo.\n\n",
                         "TOM-BOLA nasce per sostenere e far conoscere TOM – Tutti gli Occhi sul Mediterraneo, un progetto di monitoraggio civile nel Mediterraneo centrale.\n\n",
-                        "TOM è una presenza civile in mare: osserva, documenta e segnala ciò che accade lungo le rotte della migrazione. E quando la legge del mare lo impone, salva persone.\n\n",
+                        "TOM è una presenza civile in mare: osserva e documenta ciò che accade lungo le rotte della migrazione. Quando rileva una situazione di pericolo, la segnala a chi può intervenire.\n\n",
                         "Il Mediterraneo non deve essere un mare invisibile. Per questo servono occhi, testimonianze e persone disposte a non voltarsi dall'altra parte.\n\n",
                         "Anche una partita a tombola può diventare un'occasione per parlarne, coinvolgere altre persone e contribuire a mantenere attiva questa presenza.\n\n",
                         "Buon gioco. E occhi aperti sul Mediterraneo."
