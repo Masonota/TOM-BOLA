@@ -4,7 +4,8 @@
 create table if not exists public.player_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null check (char_length(display_name) between 1 and 32),
-  privacy_accepted_at timestamptz not null,
+  privacy_notice_acknowledged_at timestamptz not null,
+  terms_accepted_at timestamptz not null,
   terms_version text not null,
   newsletter_opt_in boolean not null default false,
   newsletter_consent_at timestamptz,
@@ -44,7 +45,7 @@ begin
   if v_user_id is null then raise exception 'Email registration required'; end if;
   if not exists (
     select 1 from public.player_profiles pp
-    where pp.user_id = v_user_id and pp.privacy_accepted_at is not null
+    where pp.user_id = v_user_id and pp.privacy_notice_acknowledged_at is not null and pp.terms_accepted_at is not null
   ) then raise exception 'Complete registration before playing'; end if;
   if p_display_name is null or char_length(trim(p_display_name)) not between 1 and 32 then
     raise exception 'Display name must contain 1 to 32 characters';
