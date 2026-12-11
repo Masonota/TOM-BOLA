@@ -104,7 +104,7 @@ export default function App() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session?.user) {
-        void restoreProfile(session.user.id);
+        window.setTimeout(() => void restoreProfile(session.user.id), 0);
       }
       if (event === "SIGNED_OUT") setProfile(null);
     });
