@@ -61,14 +61,6 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   if (cardNumbers.length === 15 && cardHits === 15) {
     achievements.push({ id: "tombola", label: "Tombola", row: 0 });
   }
-  const [announced, setAnnounced] = useState<string[]>([]);
-  const previousAchievements = useRef<string[]>([]);
-  useEffect(() => {
-    const currentIds = achievements.map((item) => item.id);
-    const fresh = achievements.filter((item) => !previousAchievements.current.includes(item.id));
-    if (fresh.length) setAnnounced((current) => [...current, ...fresh.map((item) => item.id)]);
-    previousAchievements.current = currentIds;
-  }, [drawn]);
   const drawNext = () => {
     if (mode !== "single" || remaining.length === 0 || drawn.length >= MAX_SINGLE_DRAWS) return;
     const next = remaining[Math.floor(Math.random() * remaining.length)];
