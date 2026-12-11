@@ -160,7 +160,7 @@ function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDr
   }, [mode, gameId]);
 
   useEffect(() => {
-    if (mode !== "multi" || !supabase || !isConductor || !liveAutoDraw || liveStatus !== "active" || isFinished) return;
+    if (mode !== "multi" || !supabase || !isConductor || !liveAutoDraw || liveStatus !== "active") return;
     const timer = window.setInterval(async () => {
       if (autoDrawBusy.current || document.visibilityState !== "visible") return;
       autoDrawBusy.current = true;
