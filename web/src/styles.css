@@ -599,3 +599,43 @@ h1 span { color: #e45b50; }
 .lobby-game-info .muted {
   font-size: 11px;
 }
+
+
+/* Palette and layout aligned with the TOM-BOLA desktop app. */
+:root { color: #142d40; background: #f3f7fa; }
+body { background: #f3f7fa; color: #142d40; }
+.topbar { border-bottom: 5px solid #f20d32; }
+.brand-mark { color: #fff; background: #073f70; border-radius: 8px; }
+.brand-name { color: #f20d32; }
+.brand-name small { color: #073f70; }
+.top-note, .footer { color: #607487; }
+.intro h1 { color: #073f70; }
+.intro h1 span, .eyebrow, .mode-index, .mode-action b { color: #f20d32; }
+.lead { color: #607487; }
+.mode-card, .selection-panel, .game-screen { color: #142d40; background: #fff; border: 1px solid #c9d5df; box-shadow: 0 4px 16px #173a5010; }
+.mode-card:hover { background: #f8fbfd; }
+.mode-card.selected { border-color: #f20d32; background: #fff7f8; }
+.mode-title, .selection-panel h2, .game-toolbar h2, .drawn-heading h3 { color: #073f70; }
+.mode-copy, .selection-panel p:not(.eyebrow), .muted, .backend-note, .top-note, .footer { color: #607487; }
+.name-field, .consent-option { color: #36546b; }
+.name-field input { color: #142d40; background: #f8fbfd; border-color: #c9d5df; }
+.primary-action { color: #fff; background: #f20d32; border-radius: 10px; }
+.primary-action:hover:not(:disabled) { background: #d90b2c; }
+.text-action { color: #d90b2c; }
+.account-strip { color: #36546b; background: #fff; border-color: #c9d5df; }
+.account-strip strong { color: #073f70; }
+.game-screen { border-radius: 16px; }
+.card-board { background: #edf3f8; }
+.card-cell { color: #073f70; background: #fff; border-color: #c9d5df; }
+.card-cell.hit { color: #fff; background: #073f70; border-color: #073f70; }
+.number-chip { color: #073f70; background: #edf3f8; border-color: #c9d5df; }
+.number-chip.drawn { color: #fff; background: #073f70; border-color: #073f70; }
+.number-chip.latest { background: #f20d32; border-color: #f20d32; }
+.story-panel { background: #f3f7fa; border-color: #c9d5df; color: #142d40; }
+.achievement-panel, .registration-confirmation { background: #f8fbfd; border-color: #c9d5df; color: #142d40; }
+.conductor-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:16px; background:#f3f7fa; border:1px solid #c9d5df; border-radius:12px; }
+.conductor-panel strong { color:#073f70; }
+.secondary-action { min-height:40px; padding:0 16px; color:#073f70; background:#e8f0f6; border:1px solid #c9d5df; border-radius:9px; font-weight:800; cursor:pointer; }
+.secondary-action:disabled { opacity:.5; cursor:wait; }
+.connection-note { margin:8px 0; color:#a66a00; font-size:12px; }
+@media (max-width:680px) { .conductor-panel { align-items:flex-start; flex-direction:column; } }
