@@ -32,6 +32,7 @@ npm run dev
 - Registrazione obbligatoria tramite email e link di verifica, senza password.
 - Presa visione dell'informativa privacy e accettazione delle condizioni registrate separatamente con timestamp; il testo legale definitivo deve essere pubblicato prima del rilascio.
 - Consenso newsletter separato e facoltativo, con timestamp distinto.
+- Gestione della preferenza newsletter dall’area account: iscrizione e revoca aggiornano il profilo e il timestamp del consenso.
 - Lobby pubblica che mostra i giocatori presenti su quattro e quanti ne mancano per avviare la partita.
 - Stato del conto alla rovescia leggibile con tempo residuo, aggiornato automaticamente.
 - Aggiornamento lobby tramite Supabase Realtime e refresh di sicurezza.
