@@ -655,3 +655,6 @@ body { background: #f3f7fa; color: #142d40; }
 .story-panel { align-self:start; }
 .drawn-board { width:100%; }
 @media (max-width:820px) { .game-screen { grid-template-columns:minmax(0,1fr); } .game-toolbar, .game-disclaimer, .game-screen > .error-note, .game-screen > .connection-note, .card-board, .card-progress, .achievement-panel, .drawn-board, .story-panel, .conductor-panel, .draw-panel { grid-column:1; } }
+
+.card-board { border:1px solid #c9d5df; box-shadow:0 4px 16px #173a5010; }
+.card-cell { border-radius:4px; }
