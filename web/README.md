@@ -7,15 +7,16 @@ Applicazione web separata dall'app desktop TOM-BOLA.
 - React
 - TypeScript
 - Vite
-- Supabase: PostgreSQL, autenticazione anonima e Realtime
+- Supabase: PostgreSQL, autenticazione email con link magico e Realtime
 
 ## Configurazione backend
 
 1. Crea un progetto Supabase dedicato a TOM-BOLA Web.
-2. Nel pannello Supabase abilita **Anonymous Sign-Ins** in Authentication > Providers.
-3. Applica la migrazione `supabase/migrations/0001_game_lobby.sql` con Supabase CLI (`supabase link` e `supabase db push`).
-4. Verifica che la tabella `games` sia inclusa nella publication `supabase_realtime`.
-5. Copia `.env.example` in `.env.local` e inserisci Project URL e publishable/anon key. Non inserire mai la `service_role` key nel frontend.
+2. In Authentication > Providers abilita l'accesso **Email** e configura l'invio dei link di accesso. L'accesso anonimo non è più usato.
+3. In Authentication > URL Configuration aggiungi gli URL locali e quelli del futuro ambiente di test tra i redirect consentiti.
+4. Applica in ordine le migrazioni `supabase/migrations/0001_game_lobby.sql` e `0002_email_registration.sql` con Supabase CLI (`supabase link` e `supabase db push`).
+5. Verifica che la tabella `games` sia inclusa nella publication `supabase_realtime`.
+6. Copia `.env.example` in `.env.local` e inserisci Project URL e publishable/anon key. Non inserire mai la `service_role` key nel frontend.
 
 ## Avvio locale
 
@@ -28,11 +29,13 @@ npm run dev
 
 ## Cosa è implementato in questa fondazione
 
-- Accesso senza registrazione tramite account Supabase anonimo.
+- Registrazione obbligatoria tramite email e link di verifica, senza password.
+- Accettazione dell'informativa/condizioni registrata con versione e timestamp; il testo legale definitivo deve essere pubblicato prima del rilascio.
+- Consenso newsletter separato e facoltativo, con timestamp distinto.
 - Lobby pubblica che legge le partite in attesa e nel conto alla rovescia.
 - Aggiornamento lobby tramite Supabase Realtime e refresh di sicurezza.
 - Ingresso atomico in una partita multipla: il server riutilizza la prima partita disponibile o ne crea una nuova.
-- Limite di tre partite contemporanee, applicato lato database.
+- Limite di tre partite collettive contemporanee, applicato lato database; le partite individuali non consumano slot della lobby.
 - Avvio del conto alla rovescia di 180 secondi al quarto partecipante.
 - Transizione a partita attiva basata sull'orologio del database.
 - Creazione della partita singola.
@@ -43,6 +46,7 @@ npm run dev
 - Schermata di gioco, tabellone ed estrazioni automatiche.
 - Scheduler server persistente per avviare le partite anche se nessun browser resta collegato alla lobby.
 - Gestione disconnessioni, abbandoni e liberazione degli slot.
+- Flusso di gestione/revoca del consenso newsletter e cancellazione account.
 - Verifica della generazione delle cartelle rispetto all'algoritmo dell'app desktop.
 - Definizione del numero di cartelle per giocatore.
 - Test multi-dispositivo e test di carico.
