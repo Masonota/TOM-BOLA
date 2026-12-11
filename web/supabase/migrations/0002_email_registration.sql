@@ -126,6 +126,21 @@ begin
     raise exception 'Display name must contain 1 to 32 characters';
   end if;
 
+  -- Reuse an ongoing individual game if the same player retries the request.
+  select p.* into v_player
+  from public.players p
+  join public.games g on g.id = p.game_id
+  where p.user_id = v_user_id and g.mode = 'single' and g.status = 'active'
+  order by p.joined_at desc limit 1;
+
+  if found then
+    select * into v_game from public.games where id = v_player.game_id;
+    select c.card_data into v_card from public.cards c
+      where c.player_id = v_player.id order by c.created_at limit 1;
+    return jsonb_build_object('game', to_jsonb(v_game), 'player', to_jsonb(v_player), 'card', v_card, 'reused_session', true);
+  end if;
+
+  -- Individual games are not constrained by the public multi-game lobby slots.
   insert into public.games(mode, status, started_at)
     values ('single', 'active', now()) returning * into v_game;
   insert into public.players(game_id, user_id, display_name)
