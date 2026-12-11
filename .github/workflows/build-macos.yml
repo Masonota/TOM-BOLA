@@ -31,8 +31,8 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Apple Silicon Rust target
-        run: rustup target add aarch64-apple-darwin
+      - name: Install Rust targets for Apple Silicon and Intel
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
       - name: Fetch Rust dependencies
         run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
@@ -42,8 +42,8 @@ jobs:
 
       - name: Build and verify macOS DMG
         run: |
-          cargo tauri build --target aarch64-apple-darwin --bundles dmg --config '{"version":"1.0.0"}'
-          DMG=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
+          cargo tauri build --target universal-apple-darwin --bundles dmg --config '{"version":"1.0.0"}'
+          DMG=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
           test -n "$DMG"
           test -s "$DMG"
           hdiutil verify "$DMG"
@@ -52,7 +52,7 @@ jobs:
       - name: Upload macOS DMG
         uses: actions/upload-artifact@v4
         with:
-          name: TOM-BOLA-1.0.0-macos-dmg
+          name: TOM-BOLA-1.0.0-macos-universal-dmg
           path: src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
           if-no-files-found: error
           retention-days: 30
