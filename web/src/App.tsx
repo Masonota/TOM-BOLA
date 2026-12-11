@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { backendConfigured, supabase } from "./lib/supabase";
+import { stories } from "./stories";
 
 type Mode = "single" | "multi";
 type LobbyGame = {
@@ -105,6 +106,13 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
             ))}
           </div>
         </div>
+      )}
+      {last && stories[last] && (
+        <aside className="story-panel">
+          <div className="story-number">IL NUMERO {last}</div>
+          <p>{stories[last].text}</p>
+          <a href={stories[last].url} target="_blank" rel="noreferrer">{stories[last].source}</a>
+        </aside>
       )}
       <div className="draw-panel">
         <div className="last-draw">
