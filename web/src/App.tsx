@@ -14,7 +14,8 @@ type PendingRegistration = {
   displayName: string;
   newsletterOptIn: boolean;
   newsletterConsentAt: string | null;
-  privacyAcceptedAt: string;
+  privacyAcknowledgedAt: string;
+  termsAcceptedAt: string;
   termsVersion: string;
 };
 type PlayerProfile = {
@@ -31,7 +32,8 @@ export default function App() {
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [newsletterOptIn, setNewsletterOptIn] = useState(false);
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [sendingLink, setSendingLink] = useState(false);
@@ -56,7 +58,8 @@ export default function App() {
           .upsert({
             user_id: userId,
             display_name: pending.displayName,
-            privacy_accepted_at: pending.privacyAcceptedAt,
+            privacy_notice_acknowledged_at: pending.privacyAcknowledgedAt,
+            terms_accepted_at: pending.termsAcceptedAt,
             terms_version: pending.termsVersion,
             newsletter_opt_in: pending.newsletterOptIn,
             newsletter_consent_at: pending.newsletterConsentAt,
@@ -144,8 +147,8 @@ export default function App() {
     if (!supabase) return;
     setError("");
     setMessage("");
-    if (!email.trim() || !displayName.trim() || !privacyAccepted) {
-      setError("Inserisci email e nome, e conferma di aver letto l'informativa e le condizioni.");
+    if (!email.trim() || !displayName.trim() || !privacyAcknowledged || !termsAccepted) {
+      setError("Inserisci email e nome, e conferma di aver preso visione dell'informativa e accettato le condizioni.");
       return;
     }
     if (displayName.trim().length > 32) {
@@ -161,7 +164,8 @@ export default function App() {
         displayName: displayName.trim(),
         newsletterOptIn,
         newsletterConsentAt: newsletterOptIn ? new Date().toISOString() : null,
-        privacyAcceptedAt: new Date().toISOString(),
+        privacyAcknowledgedAt: new Date().toISOString(),
+        termsAcceptedAt: new Date().toISOString(),
         termsVersion: PRIVACY_NOTICE_VERSION,
       };
       window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(pending));
@@ -263,8 +267,12 @@ export default function App() {
                 <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@esempio.it" autoComplete="email" />
               </label>
               <label className="consent-option">
-                <input type="checkbox" checked={privacyAccepted} onChange={(event) => setPrivacyAccepted(event.target.checked)} />
-                <span>Ho letto l'informativa privacy e accetto le condizioni di partecipazione.</span>
+                <input type="checkbox" checked={privacyAcknowledged} onChange={(event) => setPrivacyAcknowledged(event.target.checked)} />
+                <span>Dichiaro di aver preso visione dell'informativa privacy.</span>
+              </label>
+              <label className="consent-option">
+                <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} />
+                <span>Accetto le condizioni di partecipazione a TOM-BOLA.</span>
               </label>
               <label className="consent-option newsletter-option">
                 <input type="checkbox" checked={newsletterOptIn} onChange={(event) => setNewsletterOptIn(event.target.checked)} />
@@ -273,7 +281,7 @@ export default function App() {
                   <small>Promettiamo di non disturbare. Ogni tanto potremmo scriverti per raccontarti cosa succede con TOM, condividere qualche aggiornamento e magari invitarti a darci una mano. Niente bombardamenti, niente spam: solo notizie che speriamo ti faccia piacere ricevere.</small>
                 </span>
               </label>
-              <button className="primary-action" type="button" onClick={() => void requestRegistrationLink()} disabled={sendingLink || !privacyAccepted}>
+              <button className="primary-action" type="button" onClick={() => void requestRegistrationLink()} disabled={sendingLink || !privacyAcknowledged || !termsAccepted}>
                 {sendingLink ? "Invio…" : "Invia il link di accesso"}
               </button>
             </>
