@@ -573,7 +573,7 @@ export default function App() {
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: pending.email,
         options: {
-          emailRedirectTo: `${window.location.origin}${window.location.pathname}`.replace(/\\/$/, window.location.pathname.endsWith("/") ? "/" : ""),
+          emailRedirectTo: window.location.href.split(/[?#]/)[0],
           shouldCreateUser: true,
           data: { tom_bola_registration: pending },
         },
