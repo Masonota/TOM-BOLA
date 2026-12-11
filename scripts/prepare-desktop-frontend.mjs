@@ -64,7 +64,7 @@ const welcomeMarkup = `
       <div id="welcomeBrand" class="welcome-brand">${brandMarkup}</div>
       <h1 id="welcomeTitle" class="welcome-title">TOM – Tutti gli Occhi sul Mediterraneo</h1>
       <div class="welcome-copy">
-        <p>Un progetto di monitoraggio civile nel Mediterraneo centrale.</p>
+        <p>Una tombola solidale per sostenere TOM, un progetto di monitoraggio civile nel Mediterraneo centrale.</p>
         <p>Siamo presenti in mare per osservare e documentare ciò che accade lungo le rotte della migrazione.<br>Quando rileviamo una situazione di pericolo, la segnaliamo a chi può intervenire.</p>
         <p class="welcome-emphasis">Il Mediterraneo non deve essere un mare invisibile.</p>
       </div>
