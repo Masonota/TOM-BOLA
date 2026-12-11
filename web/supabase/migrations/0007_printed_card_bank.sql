@@ -65,7 +65,22 @@ begin
     on conflict (template_number) do update set card_data = excluded.card_data;
   end loop;
 end;
-$$;
+$;
+
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'cards_template_number_fkey'
+      and conrelid = 'public.cards'::regclass
+  ) then
+    alter table public.cards
+      add constraint cards_template_number_fkey
+      foreign key (template_number)
+      references public.card_templates(template_number);
+  end if;
+end;
+$;
 
 create or replace function public.assign_card_template(p_game_id uuid, p_player_id uuid)
 returns jsonb
