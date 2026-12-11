@@ -92,7 +92,7 @@ Le migrazioni 0006 e 0007 aggiungono heartbeat, pulizia schedulata e il mazzo de
 
 ## Cartelle stampate
 
-La migrazione `0007_printed_card_bank.sql` importa nel database le 100 cartelle del PDF `TOM-bola_100_nuove_cartelle_FRONTE_CMYK(1).pdf`. La numerazione e i 15 numeri di ogni cartella sono stati ricavati dalle 100 pagine del PDF. Ogni partecipante riceve una cartella del mazzo; la stessa cartella non viene assegnata due volte nella stessa partita, ma può essere riutilizzata in partite successive. Il mazzo è condiviso tra modalità individuale e collettiva.
+La migrazione `0007_printed_card_bank.sql` importa nel database le 100 cartelle del PDF `TOM-bola_100_nuove_cartelle_FRONTE_CMYK(1).pdf`. La verifica del mazzo è documentata in `docs/card-bank-validation.md`. La numerazione e i 15 numeri di ogni cartella sono stati ricavati dalle 100 pagine del PDF. Ogni partecipante riceve una cartella del mazzo; la stessa cartella non viene assegnata due volte nella stessa partita, ma può essere riutilizzata in partite successive. Il mazzo è condiviso tra modalità individuale e collettiva.
 
 
 ## Documenti legali
