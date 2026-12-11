@@ -69,7 +69,7 @@ La transizione da `waiting` a `countdown` deve essere atomica: due ingressi simu
 - `game_id` UUID
 - `display_name`
 - `joined_at`
-- `session_token_hash` o altro identificatore di sessione non reversibile
+- `user_id` collegato all'account verificato in Supabase Auth
 - `is_connected` / `last_seen_at` per presenza, se necessario
 
 ### cards
@@ -114,7 +114,7 @@ Le cartelle devono essere generate e assegnate dal server, con vincoli per evita
 
 1. **Fondazione:** repository separato in `/web`, struttura frontend e documentazione.
 2. **Lobby:** elenco partite, creazione automatica e limite di 3 slot.
-3. **Ingresso e cartelle:** sessione anonima, scelta nome, assegnazione cartelle personali.
+3. **Registrazione, ingresso e cartelle:** verifica email, accettazione informativa/condizioni, scelta nome, consenso newsletter facoltativo e assegnazione cartelle personali.
 4. **Motore server:** timer, estrazioni automatiche e stato autoritativo.
 5. **Realtime:** sincronizzazione tabellone/cartelle e gestione disconnessioni.
 6. **Vincite e test:** verifica combinazioni, test multi-dispositivo e test di carico.
