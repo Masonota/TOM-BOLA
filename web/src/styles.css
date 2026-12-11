@@ -582,3 +582,15 @@ h1 span { color: #e45b50; }
   margin: 13px auto 0;
   color: #46515a;
 }
+
+.lobby-game-info {
+  display: grid;
+  gap: 3px;
+}
+.lobby-game-info strong {
+  color: #f5f2ec;
+  font-size: 13px;
+}
+.lobby-game-info .muted {
+  font-size: 11px;
+}
