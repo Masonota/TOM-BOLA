@@ -48,6 +48,19 @@ npm run dev
 - Archivio delle estrazioni e degli eventi di partita in `game_events`.
 - Invito alla donazione TOM a comparsa casuale, con frequenza limitata e indipendente per ogni giocatore.
 
+## Verifica manuale multiplayer
+
+Per verificare una partita completa servono quattro account email distinti (la lobby avvia il conto alla rovescia al quarto partecipante) e quattro sessioni browser separate.
+
+1. Accedi con i quattro account e scegli **Gioca in compagnia**.
+2. Verifica che tutti ricevano una cartella e vedano il medesimo stato della partita.
+3. Al quarto ingresso deve partire il conto alla rovescia di 180 secondi.
+4. All'avvio, un partecipante estrae un numero: lo stesso numero deve comparire su tutte le sessioni.
+5. Continua le estrazioni e verifica l'aggiornamento delle cartelle e degli annunci delle combinazioni.
+6. Alla tombola, tutte le sessioni devono mostrare la partita terminata.
+
+La build automatica verifica TypeScript e compilazione Vite; non sostituisce questa prova con account e connessioni reali a Supabase.
+
 ## Da completare
 
 - Scheduler server persistente per avviare le partite anche se nessun browser resta collegato alla lobby.
