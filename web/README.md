@@ -63,8 +63,11 @@ Per verificare una partita completa servono quattro account email distinti (la l
 3. Al quarto ingresso deve partire il conto alla rovescia di 180 secondi.
 4. All'avvio, solo il conduttore deve poter estrarre. Gli altri partecipanti vedono i numeri condivisi in tempo reale.
 5. Continua le estrazioni e verifica l'aggiornamento delle cartelle e degli annunci delle combinazioni.
-6. Chiudi il browser del conduttore: dopo il timeout il ruolo deve passare a un partecipante ancora collegato. Il nuovo conduttore può riavviare l'estrazione automatica.
-7. Alla tombola, tutte le sessioni devono mostrare la partita terminata.
+6. Avvia e ferma l'estrazione automatica dal browser del conduttore; gli altri non devono poter modificare il controllo.
+7. Chiudi il browser del conduttore: dopo circa 90–150 secondi il ruolo deve passare a un partecipante ancora collegato. Il nuovo conduttore può riavviare l'estrazione automatica.
+8. Chiudi un partecipante durante il countdown: dopo circa 120–180 secondi deve essere rimosso e, se restano meno di quattro giocatori, il countdown deve annullarsi.
+9. Riapri la partita da un account già presente: deve ritrovare la stessa cartella e la sequenza estratta.
+10. Alla tombola, tutte le sessioni devono mostrare la partita terminata.
 
 La build automatica verifica TypeScript e compilazione Vite; non sostituisce questa prova con account e connessioni reali a Supabase.
 
@@ -73,7 +76,7 @@ La build automatica verifica TypeScript e compilazione Vite; non sostituisce que
 - Test runtime con quattro account email distinti e almeno due tipi di dispositivo.
 - Verifica pratica di disconnessione, timeout, rientro e trasferimento del conduttore.
 - Verifica pratica dell'estrazione automatica e della sincronizzazione su tutte le sessioni.
-- Test di carico e comportamento quando tutti i 100 modelli di cartella sono stati assegnati nella stessa partita.
+- Test di carico e verifica che le cartelle non si ripetano all'interno della stessa partita.
 - Flusso di cancellazione account e cancellazione dei dati personali associati.
 - Pubblicazione dell'informativa privacy e delle condizioni definitive, con URL e versione registrati.
 - Configurazione dell'ambiente di produzione, collegamento al sito TOM e verifica finale prima dell'apertura al pubblico.
