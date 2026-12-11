@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { backendConfigured, supabase } from "./lib/supabase";
 
 type Mode = "single" | "multi";
@@ -9,16 +9,103 @@ type LobbyGame = {
   created_at: string;
   starts_at: string | null;
 };
+type PendingRegistration = {
+  email: string;
+  displayName: string;
+  newsletterOptIn: boolean;
+  privacyAcceptedAt: string;
+  termsVersion: string;
+};
+type PlayerProfile = {
+  user_id: string;
+  display_name: string;
+  newsletter_opt_in: boolean;
+};
+
+const PENDING_REGISTRATION_KEY = "tom-bola-pending-registration";
+const PRIVACY_NOTICE_VERSION = "draft-1";
 
 export default function App() {
   const [mode, setMode] = useState<Mode | null>(null);
+  const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [newsletterOptIn, setNewsletterOptIn] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [profile, setProfile] = useState<PlayerProfile | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [sendingLink, setSendingLink] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
   const [games, setGames] = useState<LobbyGame[]>([]);
   const [loadingLobby, setLoadingLobby] = useState(false);
   const [joining, setJoining] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [joinedGame, setJoinedGame] = useState<{ id: string; status: string } | null>(null);
+  const restoringProfile = useRef(false);
+
+  const restoreProfile = useCallback(async (userId: string) => {
+    if (!supabase || restoringProfile.current) return;
+    restoringProfile.current = true;
+    try {
+      const pendingRaw = window.localStorage.getItem(PENDING_REGISTRATION_KEY);
+      if (pendingRaw) {
+        const pending = JSON.parse(pendingRaw) as PendingRegistration;
+        const { data, error: saveError } = await supabase
+          .from("player_profiles")
+          .upsert({
+            user_id: userId,
+            display_name: pending.displayName,
+            privacy_accepted_at: pending.privacyAcceptedAt,
+            terms_version: pending.termsVersion,
+            newsletter_opt_in: pending.newsletterOptIn,
+            newsletter_consent_at: pending.newsletterOptIn ? pending.privacyAcceptedAt : null,
+            updated_at: new Date().toISOString(),
+          })
+          .select("user_id,display_name,newsletter_opt_in")
+          .single();
+        if (saveError) throw saveError;
+        window.localStorage.removeItem(PENDING_REGISTRATION_KEY);
+        setProfile(data as PlayerProfile);
+        setDisplayName(data.display_name);
+      } else {
+        const { data, error: profileError } = await supabase
+          .from("player_profiles")
+          .select("user_id,display_name,newsletter_opt_in")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (profileError) throw profileError;
+        if (data) {
+          setProfile(data as PlayerProfile);
+          setDisplayName(data.display_name);
+        } else {
+          setProfile(null);
+        }
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Non è stato possibile completare la registrazione.");
+    } finally {
+      restoringProfile.current = false;
+      setAuthLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) void restoreProfile(data.session.user.id);
+      else setAuthLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        void restoreProfile(session.user.id);
+      }
+      if (event === "SIGNED_OUT") setProfile(null);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [restoreProfile]);
 
   const loadLobby = useCallback(async () => {
     if (!supabase) return;
@@ -37,7 +124,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (mode !== "multi" || !supabase) return;
+    if (mode !== "multi" || !profile || !supabase) return;
     void loadLobby();
     const channel = supabase
       .channel("tom-bola-public-lobby")
@@ -50,25 +137,57 @@ export default function App() {
       window.clearInterval(refresh);
       void supabase?.removeChannel(channel);
     };
-  }, [mode, loadLobby]);
+  }, [mode, profile, loadLobby]);
+
+  const requestRegistrationLink = async () => {
+    if (!supabase) return;
+    setError("");
+    setMessage("");
+    if (!email.trim() || !displayName.trim() || !privacyAccepted) {
+      setError("Inserisci email e nome, e conferma di aver letto l'informativa e le condizioni.");
+      return;
+    }
+    if (displayName.trim().length > 32) {
+      setError("Il nome può contenere al massimo 32 caratteri.");
+      return;
+    }
+    setSendingLink(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData.session) await supabase.auth.signOut();
+      const pending: PendingRegistration = {
+        email: email.trim().toLowerCase(),
+        displayName: displayName.trim(),
+        newsletterOptIn,
+        privacyAcceptedAt: new Date().toISOString(),
+        termsVersion: PRIVACY_NOTICE_VERSION,
+      };
+      window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(pending));
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email: pending.email,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (otpError) throw otpError;
+      setLinkSent(true);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Non è stato possibile inviare il link.");
+    } finally {
+      setSendingLink(false);
+    }
+  };
 
   const enterGame = async () => {
-    if (!supabase) {
-      setError("Backend non configurato. Collega prima il progetto Supabase.");
+    if (!supabase || !profile) {
+      setError("Completa prima la registrazione tramite il link ricevuto via email.");
       return;
     }
     setJoining(true);
     setError("");
     setMessage("");
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) {
-        const { error: authError } = await supabase.auth.signInAnonymously();
-        if (authError) throw authError;
-      }
       const rpcName = mode === "single" ? "create_single_game" : "join_multi_game";
       const { data, error: joinError } = await supabase.rpc(rpcName, {
-        p_display_name: displayName.trim() || "Giocatore",
+        p_display_name: displayName.trim() || profile.display_name,
       });
       if (joinError) throw joinError;
       const result = data as { game?: { id: string; status: string }; reused_session?: boolean };
@@ -89,6 +208,15 @@ export default function App() {
     }
   };
 
+  const signOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setProfile(null);
+    setMode(null);
+    setJoinedGame(null);
+    setMessage("");
+  };
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -105,62 +233,112 @@ export default function App() {
         <p className="lead">Scegli come giocare. Le estrazioni le gestisce TOM-BOLA.</p>
       </section>
 
-      <section className="mode-grid" aria-label="Scegli la modalità di gioco">
-        <button className={`mode-card ${mode === "single" ? "selected" : ""}`} onClick={() => { setMode("single"); setJoinedGame(null); setError(""); setMessage(""); }} type="button">
-          <span className="mode-index">01</span>
-          <span className="mode-title">Gioca da solo</span>
-          <span className="mode-copy">Una partita individuale, con avvio immediato.</span>
-          <span className="mode-action">Scegli questa modalità <b>→</b></span>
-        </button>
-        <button className={`mode-card ${mode === "multi" ? "selected" : ""}`} onClick={() => { setMode("multi"); setJoinedGame(null); setError(""); setMessage(""); }} type="button">
-          <span className="mode-index">02</span>
-          <span className="mode-title">Gioca in compagnia</span>
-          <span className="mode-copy">Entra in una partita pubblica. Si parte da 4 giocatori.</span>
-          <span className="mode-action">Vedi le partite <b>→</b></span>
-        </button>
-      </section>
+      {!backendConfigured && <section className="selection-panel"><p className="backend-note">Backend non ancora configurato: inserire URL e chiave pubblica Supabase nell'ambiente web.</p></section>}
 
-      {mode && (
+      {backendConfigured && authLoading && <section className="selection-panel"><p className="muted">Verifica della registrazione…</p></section>}
+
+      {backendConfigured && !authLoading && !profile && (
         <section className="selection-panel lobby-panel" aria-live="polite">
           <div className="lobby-heading">
-            <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "LOBBY PUBBLICA"}</p>
-            <h2>{mode === "single" ? "Gioca da solo" : "Partite disponibili"}</h2>
-            <p>
-              {mode === "single"
-                ? "Il sistema crea una partita personale e assegna la tua cartella."
-                : "Scegli di entrare: il sistema ti assegna alla prima partita disponibile, oppure ne crea una nuova se c'è uno slot libero."}
-            </p>
+            <p className="eyebrow">REGISTRAZIONE</p>
+            <h2>Prima di giocare</h2>
+            <p>Registrati con la tua email. Ti invieremo un link per confermare l'indirizzo e accedere, senza password.</p>
           </div>
-
-          {mode === "multi" && (
-            <div className="lobby-list">
-              {loadingLobby && <p className="muted">Aggiornamento lobby…</p>}
-              {!loadingLobby && games.length === 0 && <p className="muted">Nessuna partita in attesa. Puoi crearne una entrando.</p>}
-              {games.map((game) => (
-                <div className="lobby-game" key={game.id}>
-                  <span className={`game-state ${game.status}`}>{game.status === "countdown" ? "In partenza" : "In attesa"}</span>
-                  <strong>{game.player_count} {game.player_count === 1 ? "giocatore" : "giocatori"}</strong>
-                  {game.status === "countdown" && game.starts_at && (
-                    <span className="muted">Avvio programmato: {new Date(game.starts_at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>
-                  )}
-                </div>
-              ))}
-              <p className="muted small-note">Massimo 3 partite contemporanee. Una partita collettiva parte al quarto giocatore, con 3 minuti di attesa.</p>
+          {linkSent ? (
+            <div className="registration-confirmation">
+              <strong>Controlla la tua posta.</strong>
+              <p>Abbiamo inviato il link di accesso a {email}. Aprilo da questo dispositivo per completare la registrazione.</p>
+              <button className="text-action" type="button" onClick={() => setLinkSent(false)}>Modifica i dati</button>
             </div>
+          ) : (
+            <>
+              <label className="name-field">
+                <span>Nome da mostrare in partita</span>
+                <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={32} placeholder="Il tuo nome" autoComplete="nickname" />
+              </label>
+              <label className="name-field">
+                <span>Indirizzo email</span>
+                <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@esempio.it" autoComplete="email" />
+              </label>
+              <label className="consent-option">
+                <input type="checkbox" checked={privacyAccepted} onChange={(event) => setPrivacyAccepted(event.target.checked)} />
+                <span>Ho letto l'informativa privacy e accetto le condizioni di partecipazione.</span>
+              </label>
+              <label className="consent-option newsletter-option">
+                <input type="checkbox" checked={newsletterOptIn} onChange={(event) => setNewsletterOptIn(event.target.checked)} />
+                <span>
+                  <strong>Voglio ricevere notizie da TOM.</strong>
+                  <small>Promettiamo di non disturbare. Ogni tanto potremmo scriverti per raccontarti cosa succede con TOM, condividere qualche aggiornamento e magari invitarti a darci una mano. Niente bombardamenti, niente spam: solo notizie che speriamo ti faccia piacere ricevere.</small>
+                </span>
+              </label>
+              <button className="primary-action" type="button" onClick={() => void requestRegistrationLink()} disabled={sendingLink || !privacyAccepted}>
+                {sendingLink ? "Invio…" : "Invia il link di accesso"}
+              </button>
+            </>
           )}
-
-          <label className="name-field">
-            <span>Nome da mostrare in partita</span>
-            <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={32} placeholder="Giocatore" />
-          </label>
-          <button className="primary-action" type="button" onClick={() => void enterGame()} disabled={joining || !backendConfigured}>
-            {joining ? "Connessione…" : mode === "single" ? "Crea la partita" : "Entra in una partita"}
-          </button>
-
-          {!backendConfigured && <p className="backend-note">Backend non ancora configurato: inserire URL e chiave pubblica Supabase nell'ambiente web.</p>}
-          {message && <p className="success-note">{message}{joinedGame ? ` Codice interno: ${joinedGame.id.slice(0, 8)}.` : ""}</p>}
+          <p className="muted legal-note">La newsletter è facoltativa. Puoi giocare anche senza iscriverti. L'informativa e le condizioni definitive dovranno essere pubblicate prima dell'apertura al pubblico.</p>
           {error && <p className="error-note">{error}</p>}
         </section>
+      )}
+
+      {profile && (
+        <>
+          <div className="account-strip">
+            <span>Registrato come <strong>{profile.display_name}</strong></span>
+            <button className="text-action" type="button" onClick={() => void signOut()}>Esci</button>
+          </div>
+          <section className="mode-grid" aria-label="Scegli la modalità di gioco">
+            <button className={`mode-card ${mode === "single" ? "selected" : ""}`} onClick={() => { setMode("single"); setJoinedGame(null); setError(""); setMessage(""); }} type="button">
+              <span className="mode-index">01</span>
+              <span className="mode-title">Gioca da solo</span>
+              <span className="mode-copy">Una partita individuale, con avvio immediato.</span>
+              <span className="mode-action">Scegli questa modalità <b>→</b></span>
+            </button>
+            <button className={`mode-card ${mode === "multi" ? "selected" : ""}`} onClick={() => { setMode("multi"); setJoinedGame(null); setError(""); setMessage(""); }} type="button">
+              <span className="mode-index">02</span>
+              <span className="mode-title">Gioca in compagnia</span>
+              <span className="mode-copy">Entra in una partita pubblica. Si parte da 4 giocatori.</span>
+              <span className="mode-action">Vedi le partite <b>→</b></span>
+            </button>
+          </section>
+
+          {mode && (
+            <section className="selection-panel lobby-panel" aria-live="polite">
+              <div className="lobby-heading">
+                <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "LOBBY PUBBLICA"}</p>
+                <h2>{mode === "single" ? "Gioca da solo" : "Partite disponibili"}</h2>
+                <p>
+                  {mode === "single"
+                    ? "Il sistema crea una partita personale e assegna la tua cartella. Non c'è un limite applicativo alle partite individuali."
+                    : "Scegli di entrare: il sistema ti assegna alla prima partita disponibile, oppure ne crea una nuova se c'è uno slot libero."}
+                </p>
+              </div>
+
+              {mode === "multi" && (
+                <div className="lobby-list">
+                  {loadingLobby && <p className="muted">Aggiornamento lobby…</p>}
+                  {!loadingLobby && games.length === 0 && <p className="muted">Nessuna partita in attesa. Puoi crearne una entrando.</p>}
+                  {games.map((game) => (
+                    <div className="lobby-game" key={game.id}>
+                      <span className={`game-state ${game.status}`}>{game.status === "countdown" ? "In partenza" : "In attesa"}</span>
+                      <strong>{game.player_count} {game.player_count === 1 ? "giocatore" : "giocatori"}</strong>
+                      {game.status === "countdown" && game.starts_at && (
+                        <span className="muted">Avvio programmato: {new Date(game.starts_at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>
+                      )}
+                    </div>
+                  ))}
+                  <p className="muted small-note">Massimo 3 partite collettive contemporanee. Una partita parte al quarto giocatore, con 3 minuti di attesa.</p>
+                </div>
+              )}
+
+              <button className="primary-action" type="button" onClick={() => void enterGame()} disabled={joining}>
+                {joining ? "Connessione…" : mode === "single" ? "Crea la partita" : "Entra in una partita"}
+              </button>
+              {message && <p className="success-note">{message}{joinedGame ? ` Codice interno: ${joinedGame.id.slice(0, 8)}.` : ""}</p>}
+              {error && <p className="error-note">{error}</p>}
+            </section>
+          )}
+        </>
       )}
 
       <footer className="footer">
