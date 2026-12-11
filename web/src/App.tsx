@@ -123,7 +123,13 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
         .order("id", { ascending: true });
       if (!active) return;
       if (eventsError) setGameError(eventsError.message);
-      else (data ?? []).forEach((event) => applyEvent(event as GameEvent));
+      else {
+        const loadedEvents = (data ?? []) as GameEvent[];
+        loadedEvents.forEach((event) => applyEvent(event));
+        const latestDrawEvent = [...loadedEvents].reverse().find((event) => event.event_type === "number_drawn");
+        const initialNumbers = latestDrawEvent?.payload.drawn_numbers;
+        previousDrawCount.current = Array.isArray(initialNumbers) ? initialNumbers.length : 0;
+      }
     };
 
     const advanceCountdown = async () => {
