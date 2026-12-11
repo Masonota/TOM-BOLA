@@ -1,0 +1,67 @@
+name: Validate standalone TOM-BOLA
+
+on:
+  push:
+    branches:
+      - revisione-testi-standalone
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-html:
+    name: Validate standalone HTML and captions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate HTML scripts and caption data
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+
+          const files = ['TOM-bola_app_desktop.html', 'TOM-bola_app_estrazioni_def.html'];
+          let referenceStories = null;
+
+          for (const file of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            if (!/<html[^>]*lang=["']it["']/i.test(html)) throw new Error(file + ': missing Italian document language.');
+
+            const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+            if (scripts.length !== 1) throw new Error(file + ': expected exactly one inline application script.');
+
+            const jsPath = '/tmp/tom-bola-validation.js';
+            fs.writeFileSync(jsPath, scripts[0][1]);
+            const syntax = spawnSync(process.execPath, ['--check', jsPath], { encoding: 'utf8' });
+            if (syntax.status !== 0) throw new Error(file + ': JavaScript syntax error.\n' + syntax.stderr);
+
+            const match = html.match(/const stories = \{([\s\S]*?)\n \};/);
+            if (!match) throw new Error(file + ': story data block not found.');
+            const block = match[1];
+            const keys = [...block.matchAll(/^\s*(\d+)\s*:\s*\{/gm)].map(item => item[1]);
+            if (keys.length !== 64 || new Set(keys).size !== 64) {
+              throw new Error(file + ': expected 64 unique caption keys; found ' + keys.length + ', unique ' + new Set(keys).size + '.');
+            }
+            for (const field of ['text:', 'source:', 'url:']) {
+              const count = [...block.matchAll(new RegExp('\\\\b' + field.replace(':', '') + '\\\\s*:', 'g'))].length;
+              if (count !== 64) throw new Error(file + ': expected 64 ' + field + ' fields; found ' + count + '.');
+            }
+            const captions = [...block.matchAll(/text:\s*["']([\s\S]*?)["'],?/g)].map(item => item[1]);
+            if (captions.length !== 64) throw new Error(file + ': incomplete caption text data.');
+            if (/\bminori\b|\bdue uomini erano incoscienti\b|medici e infermieri|voce da presentatore/i.test(captions.join('\n'))) {
+              throw new Error(file + ': found a phrase flagged for editorial review.');
+            }
+
+            if (referenceStories === null) referenceStories = block;
+            else if (referenceStories !== block) throw new Error('Caption data differs between the two standalone HTML files.');
+            console.log(file + ': JavaScript valid; 64 unique captions; data matches.');
+          }
+          NODE
