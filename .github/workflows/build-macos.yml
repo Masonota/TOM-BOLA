@@ -6,6 +6,10 @@ on:
       - revisione-testi-tauri
   workflow_dispatch:
 
+concurrency:
+  group: macos-dmg-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
