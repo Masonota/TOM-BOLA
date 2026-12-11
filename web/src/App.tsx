@@ -46,11 +46,15 @@ type GameEvent = {
   created_at: string;
 };
 
-function GameBoard({ mode, gameId, status, card, onBack }: {
+function GameBoard({ mode, gameId, status, card, userId, conductorUserId, autoDrawEnabled, autoDrawIntervalSeconds, onBack }: {
   mode: Mode;
   gameId: string;
   status: string;
   card: TombolaCard;
+  userId: string;
+  conductorUserId: string | null;
+  autoDrawEnabled: boolean;
+  autoDrawIntervalSeconds: number;
   onBack: () => void;
 }) {
   const [singleDrawn, setSingleDrawn] = useState<number[]>([]);
@@ -59,6 +63,12 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   const [leaveLoading, setLeaveLoading] = useState(false);
   const [gameError, setGameError] = useState("");
   const [liveStatus, setLiveStatus] = useState(status);
+  const [liveConductorId, setLiveConductorId] = useState<string | null>(conductorUserId);
+  const [liveAutoDraw, setLiveAutoDraw] = useState(autoDrawEnabled);
+  const [liveAutoInterval, setLiveAutoInterval] = useState(autoDrawIntervalSeconds);
+  const [connectionNotice, setConnectionNotice] = useState("");
+  const [autoDrawSaving, setAutoDrawSaving] = useState(false);
+  const autoDrawBusy = useRef(false);
   const [donationVisible, setDonationVisible] = useState(false);
   const observedDrawCount = useRef<number | null>(null);
   const lastDonationDraw = useRef(0);
@@ -91,7 +101,13 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
         table: "games",
         filter: `id=eq.${gameId}`,
       }, (change) => {
-        if (active) setLiveStatus(String((change.new as { status: string }).status));
+        if (active) {
+          const updated = change.new as { status: string; conductor_user_id: string | null; auto_draw_enabled: boolean; auto_draw_interval_seconds: number };
+          setLiveStatus(updated.status);
+          setLiveConductorId(updated.conductor_user_id);
+          setLiveAutoDraw(updated.auto_draw_enabled);
+          setLiveAutoInterval(updated.auto_draw_interval_seconds);
+        }
       })
       .subscribe();
 
@@ -120,6 +136,54 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
       void supabase?.removeChannel(channel);
     };
   }, [mode, gameId, applyEvent]);
+
+  const isConductor = mode === "multi" && liveConductorId === userId;
+
+  useEffect(() => {
+    if (mode !== "multi" || !supabase) return;
+    let active = true;
+    const heartbeat = async () => {
+      if (document.visibilityState !== "visible") return;
+      const { error: heartbeatError } = await supabase!.rpc("heartbeat_multi_game", { p_game_id: gameId });
+      if (!active) return;
+      setConnectionNotice(heartbeatError ? "Connessione instabile: tentativo di riconnessione…" : "");
+    };
+    void heartbeat();
+    const timer = window.setInterval(() => void heartbeat(), 25000);
+    const onVisible = () => { if (document.visibilityState === "visible") void heartbeat(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [mode, gameId]);
+
+  useEffect(() => {
+    if (mode !== "multi" || !supabase || !isConductor || !liveAutoDraw || liveStatus !== "active" || isFinished) return;
+    const timer = window.setInterval(async () => {
+      if (autoDrawBusy.current || document.visibilityState !== "visible") return;
+      autoDrawBusy.current = true;
+      const { error: drawError } = await supabase!.rpc("draw_multi_number", { p_game_id: gameId });
+      if (drawError) setGameError(drawError.message);
+      autoDrawBusy.current = false;
+    }, Math.max(5, liveAutoInterval) * 1000);
+    return () => window.clearInterval(timer);
+  }, [mode, gameId, isConductor, liveAutoDraw, liveAutoInterval, liveStatus]);
+
+  const toggleAutomaticDraw = async () => {
+    if (!supabase || !isConductor || autoDrawSaving) return;
+    setAutoDrawSaving(true);
+    setGameError("");
+    const { data, error: settingError } = await supabase.rpc("set_multi_auto_draw", {
+      p_game_id: gameId,
+      p_enabled: !liveAutoDraw,
+      p_interval_seconds: liveAutoInterval,
+    });
+    if (settingError) setGameError(settingError.message);
+    else setLiveAutoDraw(Boolean((data as { auto_draw_enabled?: boolean })?.auto_draw_enabled));
+    setAutoDrawSaving(false);
+  };
 
   const multiDrawEvent = [...gameEvents].reverse().find((event) => event.event_type === "number_drawn");
   const sharedDrawn = Array.isArray(multiDrawEvent?.payload.drawn_numbers)
@@ -225,7 +289,7 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
         <div>
           <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "PARTITA COLLETTIVA"}</p>
           <h2>La tua cartella</h2>
-          <p className="muted">Partita {gameId.slice(0, 8)} · {isFinished ? "Terminata" : liveStatus === "active" ? "In corso" : liveStatus === "countdown" ? "In partenza" : "In attesa"}</p>
+          <p className="muted">Partita {gameId.slice(0, 8)} · {isFinished ? "Terminata" : liveStatus === "active" ? "In corso" : liveStatus === "countdown" ? "In partenza" : "In attesa"}{mode === "multi" ? ` · ${isConductor ? "Sei il conduttore" : "Conduttore: altro partecipante"}` : ""}</p>
         </div>
         <button className="text-action" type="button" onClick={() => void handleBack()} disabled={leaveLoading}>{leaveLoading ? "Uscita…" : "Torna alla lobby"}</button>
       </div>
@@ -280,6 +344,15 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
           <a href={stories[last].url} target="_blank" rel="noreferrer">{stories[last].source}</a>
         </aside>
       )}
+      {mode === "multi" && isConductor && liveStatus === "active" && !isFinished && (
+        <div className="conductor-panel">
+          <div><strong>Conduzione della partita</strong><p className="muted">Puoi estrarre manualmente o avviare l’estrazione automatica.</p></div>
+          <button className="secondary-action" type="button" onClick={() => void toggleAutomaticDraw()} disabled={autoDrawSaving}>
+            {autoDrawSaving ? "Aggiornamento…" : liveAutoDraw ? "Ferma estrazione automatica" : "Avvia estrazione automatica"}
+          </button>
+          {liveAutoDraw && <span className="muted">Una estrazione ogni {liveAutoInterval} secondi</span>}
+        </div>
+      )}
       <div className="draw-panel">
         <div className="last-draw">
           <span className="muted">ULTIMO NUMERO</span>
@@ -307,6 +380,7 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
         </div>
       </div>
       {mode === "single" && drawLimitReached && <p className="draw-limit-notice" role="status">Partita terminata: raggiunto il limite di {MAX_SINGLE_DRAWS} estrazioni.</p>}
+      {mode === "multi" && connectionNotice && <p className="connection-note" role="status">{connectionNotice}</p>}
       {mode === "multi" && gameError && <p className="error-note">{gameError}</p>}
       <p className="muted game-disclaimer">
         {mode === "single"
@@ -335,7 +409,7 @@ export default function App() {
   const [joining, setJoining] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [joinedGame, setJoinedGame] = useState<{ id: string; status: string } | null>(null);
+  const [joinedGame, setJoinedGame] = useState<{ id: string; status: string; conductor_user_id: string | null; auto_draw_enabled: boolean; auto_draw_interval_seconds: number } | null>(null);
   const [joinedCard, setJoinedCard] = useState<TombolaCard | null>(null);
   const restoringProfile = useRef(false);
 
@@ -517,9 +591,14 @@ export default function App() {
         p_display_name: displayName.trim() || profile.display_name,
       });
       if (joinError) throw joinError;
-      const result = data as { game?: { id: string; status: string }; card?: TombolaCard; reused_session?: boolean };
+      const result = data as { game?: { id: string; status: string; conductor_user_id?: string | null; auto_draw_enabled?: boolean; auto_draw_interval_seconds?: number }; card?: TombolaCard; reused_session?: boolean };
       if (!result?.game) throw new Error("Risposta del server non valida.");
-      setJoinedGame(result.game);
+      setJoinedGame({
+        ...result.game,
+        conductor_user_id: result.game.conductor_user_id ?? null,
+        auto_draw_enabled: result.game.auto_draw_enabled ?? false,
+        auto_draw_interval_seconds: result.game.auto_draw_interval_seconds ?? 8,
+      });
       if (!result.card) throw new Error("La partita è stata creata, ma il server non ha restituito la cartella.");
       setJoinedCard(result.card);
       setMessage(
@@ -665,7 +744,7 @@ export default function App() {
             </button>
           </section>
 
-          {joinedGame && joinedCard && <GameBoard mode={mode ?? "single"} gameId={joinedGame.id} status={joinedGame.status} card={joinedCard} onBack={() => { setJoinedGame(null); setJoinedCard(null); setMessage(""); }} />}
+          {joinedGame && joinedCard && profile && <GameBoard mode={mode ?? "single"} gameId={joinedGame.id} status={joinedGame.status} card={joinedCard} userId={profile.user_id} conductorUserId={joinedGame.conductor_user_id} autoDrawEnabled={joinedGame.auto_draw_enabled} autoDrawIntervalSeconds={joinedGame.auto_draw_interval_seconds} onBack={() => { setJoinedGame(null); setJoinedCard(null); setMessage(""); }} />}
 
           {mode && !joinedGame && (
             <section className="selection-panel lobby-panel" aria-live="polite">
