@@ -70,15 +70,13 @@ La build automatica verifica TypeScript e compilazione Vite; non sostituisce que
 
 ## Da completare
 
-- Verifica runtime dei timeout, del rientro e del passaggio del ruolo di conduttore con più sessioni reali.
-- Flusso di cancellazione account e dei relativi dati.
-- Verifica runtime dell'assegnazione delle 100 cartelle stampate su più sessioni.
-
-- Test multi-dispositivo e test di carico.
-- Verifica dell’estrazione automatica temporizzata con il browser del conduttore attivo.
-
-Il sito TOM non è ancora collegato: questa versione resta un ambiente di sviluppo separato.
-
+- Test runtime con quattro account email distinti e almeno due tipi di dispositivo.
+- Verifica pratica di disconnessione, timeout, rientro e trasferimento del conduttore.
+- Verifica pratica dell'estrazione automatica e della sincronizzazione su tutte le sessioni.
+- Test di carico e comportamento quando tutti i 100 modelli di cartella sono stati assegnati nella stessa partita.
+- Flusso di cancellazione account e cancellazione dei dati personali associati.
+- Pubblicazione dell'informativa privacy e delle condizioni definitive, con URL e versione registrati.
+- Configurazione dell'ambiente di produzione, collegamento al sito TOM e verifica finale prima dell'apertura al pubblico.
 
 ## Test di integrità delle cartelle
 
