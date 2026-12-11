@@ -185,14 +185,19 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
     if (!supabase || !isConductor || autoDrawSaving) return;
     setAutoDrawSaving(true);
     setGameError("");
-    const { data, error: settingError } = await supabase.rpc("set_multi_auto_draw", {
-      p_game_id: gameId,
-      p_enabled: !liveAutoDraw,
-      p_interval_seconds: liveAutoInterval,
-    });
-    if (settingError) setGameError(settingError.message);
-    else setLiveAutoDraw(Boolean((data as { auto_draw_enabled?: boolean })?.auto_draw_enabled));
-    setAutoDrawSaving(false);
+    try {
+      const { data, error: settingError } = await supabase.rpc("set_multi_auto_draw", {
+        p_game_id: gameId,
+        p_enabled: !liveAutoDraw,
+        p_interval_seconds: liveAutoInterval,
+      });
+      if (settingError) setGameError(settingError.message);
+      else setLiveAutoDraw(Boolean((data as { auto_draw_enabled?: boolean })?.auto_draw_enabled));
+    } catch (caught) {
+      setGameError(caught instanceof Error ? caught.message : "Non è stato possibile aggiornare l'estrazione automatica.");
+    } finally {
+      setAutoDrawSaving(false);
+    }
   };
 
   const multiDrawEvent = [...gameEvents].reverse().find((event) => event.event_type === "number_drawn");
