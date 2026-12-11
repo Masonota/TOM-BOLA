@@ -407,7 +407,7 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
               if (mode === "single") { setSingleDrawn([]); setDrawModalOpen(false); }
               else void handleBack();
             }}>
-              Nuova partita
+              {mode === "single" ? "Nuova partita" : "Esci e torna alla lobby"}
             </button>
             {mode === "multi" && isConductor && liveStatus === "active" && !isFinished && (
               <div className="conductor-panel">
@@ -416,11 +416,6 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
                   {autoDrawSaving ? "Aggiornamento…" : liveAutoDraw ? "Disattiva" : "Attiva"}
                 </button>
               </div>
-            )}
-            {mode === "multi" && (
-              <button type="button" className="compact-option" onClick={() => void handleBack()} disabled={leaveLoading}>
-                {leaveLoading ? "Uscita…" : "Torna alla lobby"}
-              </button>
             )}
           </div>
         )}
