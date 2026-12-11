@@ -26,7 +26,7 @@ Il limite di 3 riguarda esclusivamente le partite collettive negli stati di atte
 - La registrazione è obbligatoria per entrambe le modalità.
 - L'accesso avviene tramite email e link di verifica, senza password.
 - Il giocatore sceglie un nome visualizzato (1–32 caratteri).
-- L'accettazione dell'informativa privacy e delle condizioni di partecipazione è richiesta e registrata con timestamp e versione del testo.
+- La presa visione dell'informativa privacy e l'accettazione delle condizioni di partecipazione sono richieste e registrate separatamente con timestamp e versione del testo.
 - Il consenso a ricevere la newsletter TOM è facoltativo, distinto dall'accettazione privacy e registrato separatamente con timestamp.
 - Testo newsletter approvato: «Promettiamo di non disturbare. Ogni tanto potremmo scriverti per raccontarti cosa succede con TOM, condividere qualche aggiornamento e magari invitarti a darci una mano. Niente bombardamenti, niente spam: solo notizie che speriamo ti faccia piacere ricevere.»
 - L'informativa e le condizioni definitive devono essere predisposte e pubblicate prima dell'apertura al pubblico; la versione attuale dell'interfaccia è ancora una bozza tecnica.
