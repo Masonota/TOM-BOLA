@@ -14,7 +14,7 @@ Applicazione web separata dall'app desktop TOM-BOLA.
 1. Crea un progetto Supabase dedicato a TOM-BOLA Web.
 2. In Authentication > Providers abilita l'accesso **Email** e configura l'invio dei link di accesso. L'accesso anonimo non è più usato.
 3. In Authentication > URL Configuration aggiungi gli URL locali e quelli del futuro ambiente di test tra i redirect consentiti.
-4. Applica in ordine le migrazioni `0001_game_lobby.sql`, `0002_email_registration.sql` e `0003_multiplayer_draws.sql`, `0004_persistent_scheduler.sql` e `0005_voluntary_game_exit.sql` e `0006_presence_and_conductor.sql` con Supabase CLI (`supabase link` e `supabase db push`), oppure esegui i file SQL nell'editor Supabase nello stesso ordine.
+4. Applica in ordine le migrazioni `0001_game_lobby.sql`, `0002_email_registration.sql` e `0003_multiplayer_draws.sql`, `0004_persistent_scheduler.sql` e `0005_voluntary_game_exit.sql`, `0006_presence_and_conductor.sql` e `0007_printed_card_bank.sql` con Supabase CLI (`supabase link` e `supabase db push`), oppure esegui i file SQL nell'editor Supabase nello stesso ordine.
 5. Verifica che le tabelle `games` e `game_events` siano incluse nella publication `supabase_realtime`.
 6. Copia `.env.example` in `.env.local` e inserisci Project URL e publishable/anon key. Non inserire mai la `service_role` key nel frontend.
 
@@ -71,9 +71,9 @@ La build automatica verifica TypeScript e compilazione Vite; non sostituisce que
 ## Da completare
 
 - Gestione delle disconnessioni improvvise e dei timeout: l'uscita volontaria è gestita, ma la chiusura del browser o la perdita della connessione non liberano automaticamente uno slot.
-- Flusso di gestione/revoca del consenso newsletter e cancellazione account.
-- Verifica della generazione delle cartelle rispetto all'algoritmo dell'app desktop.
-- Eventuale supporto a più cartelle per giocatore, da valutare dopo i test: la versione iniziale mantiene una cartella per partecipante.
+- Flusso di cancellazione account e dei relativi dati.
+- Verifica runtime dell'assegnazione delle 100 cartelle stampate su più sessioni.
+
 - Test multi-dispositivo e test di carico.
 - Verifica dell’estrazione automatica temporizzata con il browser del conduttore attivo.
 
@@ -86,4 +86,9 @@ Dopo aver applicato le migrazioni, eseguire in Supabase SQL Editor il file `supa
 
 ## Presenza e conduzione
 
-La migrazione 0006 aggiunge heartbeat e pulizia schedulata. I giocatori inattivi da oltre 120 secondi vengono rimossi dalle lobby in attesa; nelle partite avviate restano associati alla cartella ma risultano disconnessi. Il conduttore è il primo partecipante collegato. L’estrazione automatica viene eseguita dalla sessione browser del conduttore a intervalli di 8 secondi; se il conduttore si disconnette, il sistema trasferisce il ruolo e interrompe l’automatismo fino a un nuovo avvio.
+Le migrazioni 0006 e 0007 aggiungono heartbeat, pulizia schedulata e il mazzo delle 100 cartelle stampate. I giocatori inattivi da oltre 120 secondi vengono rimossi dalle lobby in attesa; nelle partite avviate restano associati alla cartella ma risultano disconnessi. Il conduttore è il primo partecipante collegato. L’estrazione automatica viene eseguita dalla sessione browser del conduttore a intervalli di 8 secondi; se il conduttore si disconnette, il sistema trasferisce il ruolo e interrompe l’automatismo fino a un nuovo avvio.
+
+
+## Cartelle stampate
+
+La migrazione `0007_printed_card_bank.sql` importa nel database le 100 cartelle del PDF `TOM-bola_100_nuove_cartelle_FRONTE_CMYK(1).pdf`. La numerazione e i 15 numeri di ogni cartella sono stati ricavati dalle 100 pagine del PDF. Ogni partecipante riceve una cartella del mazzo; la stessa cartella non viene assegnata due volte nella stessa partita, ma può essere riutilizzata in partite successive. Il mazzo è condiviso tra modalità individuale e collettiva.
