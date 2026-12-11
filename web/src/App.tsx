@@ -317,54 +317,6 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
         </div>
       </div>
 
-      <details className="player-card-details">
-        <summary>La tua cartella · {cardNumber ? String(cardNumber).padStart(3, "0") : "personale"}</summary>
-      <div className="card-board" aria-label="Cartella della tombola">
-        {card.map((row, rowIndex) => (
-          <div className="card-row" key={rowIndex}>
-            {row.map((number, colIndex) => (
-              <div className={`card-cell ${number === null ? "empty" : marked.has(number) ? "hit" : ""}`} key={colIndex}>
-                {number ?? ""}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="card-progress">
-        <span><strong>{cardHits}/15</strong> numeri usciti sulla tua cartella</span>
-        <span>{achievements.filter((item) => item.label === "Cinquina").length} cinquine</span>
-      </div>
-      </details>
-
-      {mode === "single" && achievements.length > 0 && (
-        <div className="achievement-panel" aria-live="polite">
-          <strong>{achievements.some((item) => item.label === "Tombola") ? "TOMBOLA!" : "Combinazioni realizzate"}</strong>
-          <div className="achievement-list">
-            {achievements.map((item) => (
-              <span className={item.label === "Tombola" ? "achievement tombola" : "achievement"} key={item.id}>
-                {item.label}{item.row ? ` · riga ${item.row}` : ""}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {mode === "multi" && prizes.length > 0 && (
-        <div className="achievement-panel" aria-live="polite">
-          <strong>Combinazioni annunciate</strong>
-          <div className="achievement-list">
-            {prizes.map((event) => (
-              <span className={event.payload.prize === "Tombola" ? "achievement tombola" : "achievement"} key={event.id}>
-                {String(event.payload.display_name)} · {String(event.payload.prize)}
-                {event.payload.row ? ` · riga ${String(event.payload.row)}` : ""}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-
-
       <div className="drawn-board game-number-board">
         <div className="drawn-heading"><h3>Tabellone</h3><span className="muted">{drawn.length} / 90 estratti</span></div>
         <div className="number-grid">
@@ -420,6 +372,54 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
           </div>
         )}
       </div>
+
+      <details className="player-card-details">
+        <summary>La tua cartella · {cardNumber ? String(cardNumber).padStart(3, "0") : "personale"}</summary>
+      <div className="card-board" aria-label="Cartella della tombola">
+        {card.map((row, rowIndex) => (
+          <div className="card-row" key={rowIndex}>
+            {row.map((number, colIndex) => (
+              <div className={`card-cell ${number === null ? "empty" : marked.has(number) ? "hit" : ""}`} key={colIndex}>
+                {number ?? ""}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="card-progress">
+        <span><strong>{cardHits}/15</strong> numeri usciti sulla tua cartella</span>
+        <span>{achievements.filter((item) => item.label === "Cinquina").length} cinquine</span>
+      </div>
+      </details>
+
+      {mode === "single" && achievements.length > 0 && (
+        <div className="achievement-panel" aria-live="polite">
+          <strong>{achievements.some((item) => item.label === "Tombola") ? "TOMBOLA!" : "Combinazioni realizzate"}</strong>
+          <div className="achievement-list">
+            {achievements.map((item) => (
+              <span className={item.label === "Tombola" ? "achievement tombola" : "achievement"} key={item.id}>
+                {item.label}{item.row ? ` · riga ${item.row}` : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {mode === "multi" && prizes.length > 0 && (
+        <div className="achievement-panel" aria-live="polite">
+          <strong>Combinazioni annunciate</strong>
+          <div className="achievement-list">
+            {prizes.map((event) => (
+              <span className={event.payload.prize === "Tombola" ? "achievement tombola" : "achievement"} key={event.id}>
+                {String(event.payload.display_name)} · {String(event.payload.prize)}
+                {event.payload.row ? ` · riga ${String(event.payload.row)}` : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+
 
       {drawModalOpen && last && (
         <div className="draw-result-overlay" role="dialog" aria-modal="true" aria-labelledby="draw-result-title" onClick={(event) => { if (event.target === event.currentTarget) setDrawModalOpen(false); }}>
