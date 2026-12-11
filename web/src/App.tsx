@@ -59,6 +59,9 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
   onBack: () => void;
 }) {
   const [singleDrawn, setSingleDrawn] = useState<number[]>([]);
+  const [drawModalOpen, setDrawModalOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const previousDrawCount = useRef(0);
   const [gameEvents, setGameEvents] = useState<GameEvent[]>([]);
   const [drawLoading, setDrawLoading] = useState(false);
   const [leaveLoading, setLeaveLoading] = useState(false);
@@ -208,6 +211,12 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
   const remaining = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
   const drawLimitReached = mode === "single" && drawn.length >= MAX_SINGLE_DRAWS;
   const last = drawn[drawn.length - 1];
+  const lastStory = last ? stories[last] : undefined;
+
+  useEffect(() => {
+    if (drawn.length > previousDrawCount.current) setDrawModalOpen(true);
+    previousDrawCount.current = drawn.length;
+  }, [drawn.length]);
 
   useEffect(() => {
     const previous = observedDrawCount.current;
@@ -309,6 +318,8 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
         <button className="text-action" type="button" onClick={() => void handleBack()} disabled={leaveLoading}>{leaveLoading ? "Uscita…" : "Torna alla lobby"}</button>
       </div>
 
+      <details className="player-card-details">
+        <summary>La tua cartella · {cardNumber ? String(cardNumber).padStart(3, "0") : "personale"}</summary>
       <div className="card-board" aria-label="Cartella della tombola">
         {card.map((row, rowIndex) => (
           <div className="card-row" key={rowIndex}>
@@ -324,6 +335,7 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
         <span><strong>{cardHits}/15</strong> numeri usciti sulla tua cartella</span>
         <span>{achievements.filter((item) => item.label === "Cinquina").length} cinquine</span>
       </div>
+      </details>
 
       {mode === "single" && achievements.length > 0 && (
         <div className="achievement-panel" aria-live="polite">
@@ -352,28 +364,18 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
         </div>
       )}
 
-      {last && stories[last] && (
-        <aside className="story-panel">
-          <div className="story-number">IL NUMERO {last}</div>
-          <p>{stories[last].text}</p>
-          <a href={stories[last].url} target="_blank" rel="noreferrer">{stories[last].source}</a>
-        </aside>
-      )}
-      {mode === "multi" && isConductor && liveStatus === "active" && !isFinished && (
-        <div className="conductor-panel">
-          <div><strong>Conduzione della partita</strong><p className="muted">Puoi estrarre manualmente o avviare l’estrazione automatica.</p></div>
-          <button className="secondary-action" type="button" onClick={() => void toggleAutomaticDraw()} disabled={autoDrawSaving}>
-            {autoDrawSaving ? "Aggiornamento…" : liveAutoDraw ? "Ferma estrazione automatica" : "Avvia estrazione automatica"}
-          </button>
-          {liveAutoDraw && <span className="muted">Una estrazione ogni {liveAutoInterval} secondi</span>}
+
+
+      <div className="drawn-board game-number-board">
+        <div className="drawn-heading"><h3>Tabellone</h3><span className="muted">{drawn.length} / 90 estratti</span></div>
+        <div className="number-grid">
+          {Array.from({ length: 90 }, (_, i) => i + 1).map((number) => (
+            <span className={`number-chip ${marked.has(number) ? "drawn" : ""} ${number === last ? "latest" : ""}`} key={number}>{number}</span>
+          ))}
         </div>
-      )}
-      <div className="draw-panel">
-        <div className="last-draw">
-          <span className="muted">ULTIMO NUMERO</span>
-          <strong>{last ?? "—"}</strong>
-          <span className="muted">{mode === "single" ? `${drawn.length} su ${MAX_SINGLE_DRAWS} estrazioni consentite` : `${drawn.length} numeri estratti`}</span>
-        </div>
+      </div>
+
+      <div className="web-draw-controls">
         <button
           className="primary-action draw-button"
           type="button"
@@ -381,19 +383,66 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
           disabled={drawLoading || isFinished || (mode === "single" ? remaining.length === 0 || drawLimitReached : liveStatus !== "active" || !isConductor)}
         >
           {mode === "single"
-            ? drawLimitReached ? "Limite di estrazioni raggiunto" : remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai il prossimo numero"
-            : drawLoading ? "Estrazione…" : isFinished ? "Partita terminata" : liveStatus !== "active" ? "In attesa dell'avvio" : !isConductor ? "In attesa del conduttore" : "Estrai il prossimo numero"}
+            ? drawLimitReached ? "Limite di estrazioni raggiunto" : remaining.length === 0 ? "Tutti i numeri estratti" : "Estrai numero"
+            : drawLoading ? "Estrazione…" : isFinished ? "Partita terminata" : liveStatus !== "active" ? "In attesa dell'avvio" : !isConductor ? "In attesa del conduttore" : "Estrai numero"}
         </button>
-      </div>
-
-      <div className="drawn-board">
-        <div className="drawn-heading"><h3>Numeri estratti</h3><span className="muted">{drawn.length} / 90</span></div>
-        <div className="number-grid">
-          {Array.from({ length: 90 }, (_, i) => i + 1).map((number) => (
-            <span className={`number-chip ${marked.has(number) ? "drawn" : ""} ${number === last ? "latest" : ""}`} key={number}>{number}</span>
-          ))}
+        <div className="recent-draws">
+          <span className="muted">ULTIME ESTRAZIONI</span>
+          <div className="recent-draw-list">
+            {drawn.slice(-6).reverse().map((number) => <span className="recent-draw-chip" key={number}>{number}</span>)}
+            {drawn.length === 0 && <span className="muted">Nessuna estrazione</span>}
+          </div>
         </div>
       </div>
+
+      <div className="web-game-options">
+        <button className="options-toggle" type="button" aria-expanded={optionsOpen} onClick={() => setOptionsOpen((open) => !open)}>
+          Opzioni {optionsOpen ? "−" : "+"}
+        </button>
+        {optionsOpen && (
+          <div className="options-menu">
+            <button type="button" className="compact-option" disabled={mode !== "single" || drawn.length === 0} onClick={() => { setSingleDrawn((current) => current.slice(0, -1)); setDrawModalOpen(false); }}>
+              Annulla ultima
+            </button>
+            <button type="button" className="compact-option" disabled={leaveLoading || (mode === "multi" && !isFinished && liveStatus === "active" && !isConductor)} onClick={() => {
+              if (mode === "single") { setSingleDrawn([]); setDrawModalOpen(false); }
+              else void handleBack();
+            }}>
+              Nuova partita
+            </button>
+            {mode === "multi" && isConductor && liveStatus === "active" && !isFinished && (
+              <div className="conductor-panel">
+                <div><strong>Estrazione automatica</strong><p className="muted">Una estrazione ogni {liveAutoInterval} secondi.</p></div>
+                <button className="secondary-action" type="button" onClick={() => void toggleAutomaticDraw()} disabled={autoDrawSaving}>
+                  {autoDrawSaving ? "Aggiornamento…" : liveAutoDraw ? "Disattiva" : "Attiva"}
+                </button>
+              </div>
+            )}
+            {mode === "multi" && (
+              <button type="button" className="compact-option" onClick={() => void handleBack()} disabled={leaveLoading}>
+                {leaveLoading ? "Uscita…" : "Torna alla lobby"}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {drawModalOpen && last && (
+        <div className="draw-result-overlay" role="dialog" aria-modal="true" aria-labelledby="draw-result-title" onClick={(event) => { if (event.target === event.currentTarget) setDrawModalOpen(false); }}>
+          <div className="draw-result-card">
+            <button className="draw-result-close" type="button" onClick={() => setDrawModalOpen(false)} aria-label="Chiudi">×</button>
+            <p className="draw-result-eyebrow">È USCITO IL NUMERO</p>
+            <strong id="draw-result-title" className="draw-result-number">{last}</strong>
+            {lastStory ? (
+              <div className="draw-result-story">
+                <p>{lastStory.text}</p>
+                <a href={lastStory.url} target="_blank" rel="noreferrer">{lastStory.source} ↗</a>
+              </div>
+            ) : <p className="draw-result-empty">Per questo numero non è disponibile una scheda di approfondimento.</p>}
+            <button className="draw-result-continue" type="button" onClick={() => setDrawModalOpen(false)}>Continua</button>
+          </div>
+        </div>
+      )}
       {mode === "single" && drawLimitReached && <p className="draw-limit-notice" role="status">Partita terminata: raggiunto il limite di {MAX_SINGLE_DRAWS} estrazioni.</p>}
       {mode === "multi" && connectionNotice && <p className="connection-note" role="status">{connectionNotice}</p>}
       {mode === "multi" && gameError && <p className="error-note">{gameError}</p>}
