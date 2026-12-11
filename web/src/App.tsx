@@ -13,6 +13,7 @@ type PendingRegistration = {
   email: string;
   displayName: string;
   newsletterOptIn: boolean;
+  newsletterConsentAt: string | null;
   privacyAcceptedAt: string;
   termsVersion: string;
 };
@@ -58,7 +59,7 @@ export default function App() {
             privacy_accepted_at: pending.privacyAcceptedAt,
             terms_version: pending.termsVersion,
             newsletter_opt_in: pending.newsletterOptIn,
-            newsletter_consent_at: pending.newsletterOptIn ? pending.privacyAcceptedAt : null,
+            newsletter_consent_at: pending.newsletterConsentAt,
             updated_at: new Date().toISOString(),
           })
           .select("user_id,display_name,newsletter_opt_in")
@@ -159,6 +160,7 @@ export default function App() {
         email: email.trim().toLowerCase(),
         displayName: displayName.trim(),
         newsletterOptIn,
+        newsletterConsentAt: newsletterOptIn ? new Date().toISOString() : null,
         privacyAcceptedAt: new Date().toISOString(),
         termsVersion: PRIVACY_NOTICE_VERSION,
       };
@@ -195,7 +197,7 @@ export default function App() {
       setJoinedGame(result.game);
       setMessage(
         mode === "single"
-          ? "Partita individuale creata. La cartella è stata assegnata."
+          ? result.reused_session ? "Hai già una partita individuale in corso." : "Partita individuale creata. La cartella è stata assegnata."
           : result.reused_session
             ? "Sei già presente in questa partita."
             : "Sei entrato in partita. La cartella è stata assegnata."
