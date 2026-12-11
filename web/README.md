@@ -32,7 +32,8 @@ npm run dev
 - Registrazione obbligatoria tramite email e link di verifica, senza password.
 - Presa visione dell'informativa privacy e accettazione delle condizioni registrate separatamente con timestamp; il testo legale definitivo deve essere pubblicato prima del rilascio.
 - Consenso newsletter separato e facoltativo, con timestamp distinto.
-- Lobby pubblica che legge le partite in attesa e nel conto alla rovescia.
+- Lobby pubblica che mostra i giocatori presenti su quattro e quanti ne mancano per avviare la partita.
+- Stato del conto alla rovescia leggibile con tempo residuo, aggiornato automaticamente.
 - Aggiornamento lobby tramite Supabase Realtime e refresh di sicurezza.
 - Ingresso atomico in una partita multipla: il server riutilizza la prima partita disponibile o ne crea una nuova.
 - Limite di tre partite collettive contemporanee, applicato lato database; le partite individuali non consumano slot della lobby.
