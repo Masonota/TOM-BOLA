@@ -121,7 +121,7 @@ begin
   if v_user_id is null then raise exception 'Email registration required'; end if;
   if not exists (
     select 1 from public.player_profiles pp
-    where pp.user_id = v_user_id and pp.privacy_accepted_at is not null
+    where pp.user_id = v_user_id and pp.privacy_notice_acknowledged_at is not null and pp.terms_accepted_at is not null
   ) then raise exception 'Complete registration before playing'; end if;
   if p_display_name is null or char_length(trim(p_display_name)) not between 1 and 32 then
     raise exception 'Display name must contain 1 to 32 characters';
