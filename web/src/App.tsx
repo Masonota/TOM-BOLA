@@ -43,8 +43,32 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   const last = drawn[drawn.length - 1];
   const marked = new Set(drawn);
   const cardNumbers = card.flat().filter((n): n is number => typeof n === "number");
-  const completedRows = card.map((row) => row.filter((n): n is number => typeof n === "number").filter((n) => marked.has(n)).length);
+  const rowHits = card.map((row) => row.filter((n): n is number => typeof n === "number").filter((n) => marked.has(n)).length);
   const cardHits = cardNumbers.filter((n) => marked.has(n)).length;
+  const winLevels = [
+    { count: 2, label: "Ambo" },
+    { count: 3, label: "Terno" },
+    { count: 4, label: "Quaterna" },
+    { count: 5, label: "Cinquina" },
+  ];
+  const achievements = rowHits.flatMap((count, rowIndex) =>
+    winLevels.filter((level) => count >= level.count).map((level) => ({
+      id: `${rowIndex}-${level.count}`,
+      label: level.label,
+      row: rowIndex + 1,
+    }))
+  );
+  if (cardNumbers.length === 15 && cardHits === 15) {
+    achievements.push({ id: "tombola", label: "Tombola", row: 0 });
+  }
+  const [announced, setAnnounced] = useState<string[]>([]);
+  const previousAchievements = useRef<string[]>([]);
+  useEffect(() => {
+    const currentIds = achievements.map((item) => item.id);
+    const fresh = achievements.filter((item) => !previousAchievements.current.includes(item.id));
+    if (fresh.length) setAnnounced((current) => [...current, ...fresh.map((item) => item.id)]);
+    previousAchievements.current = currentIds;
+  }, [drawn]);
   const drawNext = () => {
     if (mode !== "single" || remaining.length === 0 || drawn.length >= MAX_SINGLE_DRAWS) return;
     const next = remaining[Math.floor(Math.random() * remaining.length)];
@@ -75,9 +99,21 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
       </div>
       <div className="card-progress">
         <span><strong>{cardHits}/15</strong> numeri usciti sulla tua cartella</span>
-        <span>{completedRows.filter((count) => count === 5).length} cinquine completate</span>
+        <span>{achievements.filter((item) => item.label === "Cinquina").length} cinquine</span>
       </div>
 
+      {achievements.length > 0 && (
+        <div className="achievement-panel" aria-live="polite">
+          <strong>{achievements.some((item) => item.label === "Tombola") ? "TOMBOLA!" : "Combinazioni realizzate"}</strong>
+          <div className="achievement-list">
+            {achievements.map((item) => (
+              <span className={item.label === "Tombola" ? "achievement tombola" : "achievement"} key={item.id}>
+                {item.label}{item.row ? ` · riga ${item.row}` : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="draw-panel">
         <div className="last-draw">
           <span className="muted">ULTIMO NUMERO</span>
