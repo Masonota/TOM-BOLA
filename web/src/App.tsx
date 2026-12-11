@@ -167,7 +167,7 @@ export default function App() {
       window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(pending));
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: pending.email,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: window.location.origin, shouldCreateUser: true },
       });
       if (otpError) throw otpError;
       setLinkSent(true);
