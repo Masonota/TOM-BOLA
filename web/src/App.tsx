@@ -50,6 +50,10 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   const [drawLoading, setDrawLoading] = useState(false);
   const [gameError, setGameError] = useState("");
   const [liveStatus, setLiveStatus] = useState(status);
+  const [donationVisible, setDonationVisible] = useState(false);
+  const observedDrawCount = useRef<number | null>(null);
+  const lastDonationDraw = useRef(0);
+  const donationCount = useRef(0);
 
   const applyEvent = useCallback((event: GameEvent) => {
     setGameEvents((current) => current.some((item) => item.id === event.id)
@@ -116,6 +120,23 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   const remaining = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
   const drawLimitReached = mode === "single" && drawn.length >= MAX_SINGLE_DRAWS;
   const last = drawn[drawn.length - 1];
+
+  useEffect(() => {
+    const previous = observedDrawCount.current;
+    observedDrawCount.current = drawn.length;
+    if (previous === null || drawn.length <= previous || donationVisible || donationCount.current >= 2) return;
+
+    for (let drawIndex = Math.max(previous + 1, 8); drawIndex <= drawn.length; drawIndex += 1) {
+      if (drawIndex - lastDonationDraw.current < 8) continue;
+      if (Math.random() < 0.07) {
+        lastDonationDraw.current = drawIndex;
+        donationCount.current += 1;
+        setDonationVisible(true);
+        break;
+      }
+    }
+  }, [drawn.length, donationVisible]);
+
   const marked = new Set(drawn);
   const cardNumbers = card.flat().filter((n): n is number => typeof n === "number");
   const rowHits = card.map((row) => row.filter((n): n is number => typeof n === "number").filter((n) => marked.has(n)).length);
@@ -162,6 +183,18 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
 
   return (
     <section className="game-screen">
+      {donationVisible && (
+        <div className="donation-overlay" role="dialog" aria-modal="true" aria-labelledby="donation-title">
+          <div className="donation-card">
+            <button className="donation-close" type="button" onClick={() => setDonationVisible(false)} aria-label="Chiudi">×</button>
+            <p className="eyebrow">TOM · TUTTI GLI OCCHI SUL MEDITERRANEO</p>
+            <h3 id="donation-title">Il gioco continua. Anche il lavoro di TOM.</h3>
+            <p>Se ti va, puoi aiutare TOM a restare presente nel Mediterraneo. Ogni contributo sostiene il progetto.</p>
+            <a className="primary-action donation-action" href="https://tuttigliocchisulmediterraneo.org/dare-una-mano/" target="_blank" rel="noreferrer">Sostieni TOM</a>
+            <button className="text-action donation-dismiss" type="button" onClick={() => setDonationVisible(false)}>Continua a giocare</button>
+          </div>
+        </div>
+      )}
       <div className="game-toolbar">
         <div>
           <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "PARTITA COLLETTIVA"}</p>
