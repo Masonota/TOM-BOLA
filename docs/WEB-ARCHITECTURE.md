@@ -15,13 +15,21 @@ Realizzare una versione web multiplayer di TOM-BOLA, separata dall'applicazione 
 - Allo scadere dei 180 secondi la partita inizia automaticamente; da quel momento non accetta nuovi ingressi.
 - Il sistema gestisce estrazioni, tabellone, sincronizzazione e verifica delle vincite.
 - Ogni partecipante riceve una o più cartelle digitali personali.
-- Sono ammesse al massimo 3 partite contemporanee.
+- Sono ammesse al massimo 3 partite collettive contemporanee. Le partite individuali non consumano slot e non hanno un limite applicativo.
 
-## Assunzione operativa da mantenere esplicita
+## Capacità della lobby
 
-Il limite di 3 è interpretato, in questa prima implementazione, come massimo 3 partite complessivamente esistenti negli stati di attesa, conto alla rovescia o in corso. Quando tutte e 3 occupano uno slot, la lobby non crea una quarta partita e mostra che non ci sono posti disponibili. Questa regola potrà essere modificata senza cambiare il modello del gioco.
+Il limite di 3 riguarda esclusivamente le partite collettive negli stati di attesa, conto alla rovescia o in corso. Le partite individuali sono escluse dal conteggio e non hanno un limite applicativo. Non viene fissato un limite massimo teorico di giocatori per partita; prima del rilascio andranno comunque eseguiti test di carico e definito un limite tecnico prudenziale.
 
-Non viene fissato un limite massimo teorico di giocatori per partita; prima del rilascio andranno comunque eseguiti test di carico e definito un limite tecnico prudenziale.
+## Registrazione e comunicazioni
+
+- La registrazione è obbligatoria per entrambe le modalità.
+- L'accesso avviene tramite email e link di verifica, senza password.
+- Il giocatore sceglie un nome visualizzato (1–32 caratteri).
+- L'accettazione dell'informativa privacy e delle condizioni di partecipazione è richiesta e registrata con timestamp e versione del testo.
+- Il consenso a ricevere la newsletter TOM è facoltativo, distinto dall'accettazione privacy e registrato separatamente con timestamp.
+- Testo newsletter approvato: «Promettiamo di non disturbare. Ogni tanto potremmo scriverti per raccontarti cosa succede con TOM, condividere qualche aggiornamento e magari invitarti a darci una mano. Niente bombardamenti, niente spam: solo notizie che speriamo ti faccia piacere ricevere.»
+- L'informativa e le condizioni definitive devono essere predisposte e pubblicate prima dell'apertura al pubblico; la versione attuale dell'interfaccia è ancora una bozza tecnica.
 
 ## Stack proposto
 
@@ -115,6 +123,8 @@ Le cartelle devono essere generate e assegnate dal server, con vincoli per evita
 ## Questioni da chiudere prima del rilascio
 
 - Quante cartelle può avere ogni partecipante e come vengono selezionate.
+- Testo definitivo dell'informativa privacy e delle condizioni di partecipazione, da pubblicare prima del rilascio.
+- Flusso di revoca del consenso newsletter, esportazione e cancellazione dei dati/account.
 - Durata e intervallo delle estrazioni automatiche.
 - Cosa accade se un giocatore si disconnette.
 - Quando liberare uno slot dopo una partita terminata o abbandonata.
@@ -126,12 +136,14 @@ Le cartelle devono essere generate e assegnate dal server, con vincoli per evita
 
 La migrazione `web/supabase/migrations/0001_game_lobby.sql` introduce le tabelle `games`, `players`, `cards` e `game_events`, con RLS attiva e scritture client disabilitate. Le operazioni di ingresso e creazione sono funzioni RPC `SECURITY DEFINER` e usano un lock transazionale per applicare il limite degli slot senza race condition.
 
+La migrazione `0002_email_registration.sql` aggiunge `player_profiles`, con accettazione privacy/condizioni e consenso newsletter separato. Le RPC verificano che il profilo sia stato creato prima di consentire l'ingresso. Il limite di tre slot è applicato soltanto alle partite collettive; la creazione delle partite individuali non verifica né consuma questi slot.
+
 Sono presenti:
 - `join_multi_game(display_name)`: riutilizza una partita multipla in attesa/conto alla rovescia oppure ne crea una se uno slot è libero; registra il giocatore e assegna una cartella.
 - `create_single_game(display_name)`: crea una partita individuale e assegna una cartella.
 - `start_due_games()`: usa l'orologio PostgreSQL per avviare le partite il cui conto alla rovescia è scaduto.
 - `generate_tombola_card()`: genera una cartella 3x9 con 15 numeri.
 
-Il client usa Supabase Anonymous Auth. La lobby si aggiorna con Realtime e richiama periodicamente `start_due_games()`; per un funzionamento indipendente dai browser va aggiunto un cron server-side. Il numero di cartelle è provvisoriamente una per giocatore e resta da confermare. La generazione va confrontata con quella dell'app desktop prima di considerarla definitiva.
+Il client usa Supabase Auth via email OTP/link magico. Dopo la verifica dell'indirizzo, salva il profilo e le preferenze di consenso. La lobby si aggiorna con Realtime e richiama periodicamente `start_due_games()`; per un funzionamento indipendente dai browser va aggiunto un cron server-side. Il numero di cartelle è provvisoriamente una per giocatore e resta da confermare. La generazione va confrontata con quella dell'app desktop prima di considerarla definitiva.
 
 Questa migrazione e il client non sono ancora stati eseguiti contro un progetto Supabase reale: la configurazione del progetto e le verifiche runtime restano da fare.
