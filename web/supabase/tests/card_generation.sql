@@ -15,6 +15,11 @@ begin
   if (select count(*) from public.card_templates) <> 100 then
     raise exception 'Expected 100 printed card templates';
   end if;
+  if (select count(distinct template_number) from public.card_templates) <> 100
+     or (select min(template_number) from public.card_templates) <> 1
+     or (select max(template_number) from public.card_templates) <> 100 then
+    raise exception 'Printed card numbers must run from 001 to 100';
+  end if;
   if (select count(distinct card_data) from public.card_templates) <> 100 then
     raise exception 'Printed card templates are not all unique';
   end if;
@@ -32,6 +37,10 @@ begin
         if v_row -> v_col_no <> 'null'::jsonb then
           v_number := (v_row ->> v_col_no)::integer;
           if v_number <= v_prev then raise exception 'Card % row % is not ordered', v_card.template_number, v_row_no + 1; end if;
+          if v_number < case when v_col_no = 0 then 1 else v_col_no * 10 end
+             or v_number > case when v_col_no = 0 then 9 when v_col_no = 8 then 90 else (v_col_no + 1) * 10 - 1 end then
+            raise exception 'Card %: number % is in the wrong column %', v_card.template_number, v_number, v_col_no + 1;
+          end if;
           v_prev := v_number;
           if v_number = any(v_seen) then raise exception 'Card % repeats number %', v_card.template_number, v_number; end if;
           v_seen := array_append(v_seen, v_number);
