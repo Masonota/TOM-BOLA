@@ -331,3 +331,89 @@ h1 span { color: #e45b50; }
 @media (max-width: 680px) {
   .account-strip { align-items: flex-start; }
 }
+
+
+.game-screen {
+  margin-top: 18px;
+  padding: 24px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+}
+.game-toolbar, .drawn-heading, .card-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.game-toolbar h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.045em; }
+.game-toolbar .eyebrow { margin-bottom: 8px; }
+.card-board {
+  width: min(100%, 760px);
+  margin: 26px auto 12px;
+  padding: 12px;
+  display: grid;
+  gap: 7px;
+  background: #f5f2ec;
+  border-radius: 12px;
+}
+.card-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px; }
+.card-cell {
+  min-width: 0;
+  aspect-ratio: 1.15;
+  display: grid;
+  place-items: center;
+  color: #101820;
+  background: #fff;
+  border: 1px solid #d8d6d1;
+  border-radius: 6px;
+  font-size: clamp(14px, 2.4vw, 24px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.card-cell.empty { background: #e8e6e1; border-color: #e8e6e1; }
+.card-cell.hit { color: #fff; background: #e45b50; border-color: #e45b50; }
+.card-progress { width: min(100%, 760px); margin: 0 auto; color: #b7c0c5; font-size: 12px; }
+.card-progress strong { color: #f5f2ec; }
+.draw-panel {
+  margin-top: 24px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: rgba(0,0,0,.16);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+}
+.last-draw { display: grid; gap: 4px; }
+.last-draw strong { color: #e45b50; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+.last-draw .muted:first-child { font-size: 9px; font-weight: 800; letter-spacing: .18em; }
+.draw-button { min-height: 50px; }
+.drawn-board { margin-top: 24px; }
+.drawn-heading { margin-bottom: 12px; }
+.drawn-heading h3 { margin: 0; font-size: 17px; }
+.number-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.number-chip {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #aab3b9;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.number-chip.drawn { color: #101820; background: #f5f2ec; border-color: #f5f2ec; font-weight: 800; }
+.number-chip.latest { color: #fff; background: #e45b50; border-color: #e45b50; }
+.game-disclaimer { margin-top: 18px; }
+@media (max-width: 680px) {
+  .game-screen { padding: 16px; }
+  .game-toolbar, .draw-panel { align-items: flex-start; flex-direction: column; }
+  .card-board { padding: 7px; gap: 4px; }
+  .card-row { gap: 4px; }
+  .card-cell { border-radius: 4px; font-size: clamp(11px, 3.2vw, 18px); }
+  .number-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .number-chip { font-size: 10px; }
+}
