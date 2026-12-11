@@ -312,10 +312,9 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
       <div className="game-toolbar">
         <div>
           <p className="eyebrow">{mode === "single" ? "PARTITA INDIVIDUALE" : "PARTITA COLLETTIVA"}</p>
-          <h2>La tua cartella{cardNumber ? ` · ${String(cardNumber).padStart(3, "0")}` : ""}</h2>
+          <h2>{isFinished ? "Partita terminata" : "Tabellone"}</h2>
           <p className="muted">Partita {gameId.slice(0, 8)} · {isFinished ? "Terminata" : liveStatus === "active" ? "In corso" : liveStatus === "countdown" ? "In partenza" : "In attesa"}{mode === "multi" ? ` · ${isConductor ? "Sei il conduttore" : "Conduttore: altro partecipante"}` : ""}</p>
         </div>
-        <button className="text-action" type="button" onClick={() => void handleBack()} disabled={leaveLoading}>{leaveLoading ? "Uscita…" : "Torna alla lobby"}</button>
       </div>
 
       <details className="player-card-details">
@@ -401,10 +400,10 @@ function GameBoard({ mode, gameId, status, card, cardNumber, userId, conductorUs
         </button>
         {optionsOpen && (
           <div className="options-menu">
-            <button type="button" className="compact-option" disabled={mode !== "single" || drawn.length === 0} onClick={() => { setSingleDrawn((current) => current.slice(0, -1)); setDrawModalOpen(false); }}>
+            <button type="button" className="compact-option" disabled={mode !== "single" || drawn.length === 0} title={mode === "multi" ? "Le estrazioni condivise non possono essere annullate da un singolo partecipante." : "Annulla l’ultima estrazione"} onClick={() => { setSingleDrawn((current) => current.slice(0, -1)); setDrawModalOpen(false); }}>
               Annulla ultima
             </button>
-            <button type="button" className="compact-option" disabled={leaveLoading || (mode === "multi" && !isFinished && liveStatus === "active" && !isConductor)} onClick={() => {
+            <button type="button" className="compact-option" disabled={leaveLoading} onClick={() => {
               if (mode === "single") { setSingleDrawn([]); setDrawModalOpen(false); }
               else void handleBack();
             }}>
