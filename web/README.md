@@ -61,9 +61,10 @@ Per verificare una partita completa servono quattro account email distinti (la l
 1. Accedi con i quattro account e scegli **Gioca in compagnia**.
 2. Verifica che tutti ricevano una cartella e vedano il medesimo stato della partita.
 3. Al quarto ingresso deve partire il conto alla rovescia di 180 secondi.
-4. All'avvio, un partecipante estrae un numero: lo stesso numero deve comparire su tutte le sessioni.
+4. All'avvio, solo il conduttore deve poter estrarre. Gli altri partecipanti vedono i numeri condivisi in tempo reale.
 5. Continua le estrazioni e verifica l'aggiornamento delle cartelle e degli annunci delle combinazioni.
-6. Alla tombola, tutte le sessioni devono mostrare la partita terminata.
+6. Chiudi il browser del conduttore: dopo il timeout il ruolo deve passare a un partecipante ancora collegato. Il nuovo conduttore può riavviare l'estrazione automatica.
+7. Alla tombola, tutte le sessioni devono mostrare la partita terminata.
 
 La build automatica verifica TypeScript e compilazione Vite; non sostituisce questa prova con account e connessioni reali a Supabase.
 
