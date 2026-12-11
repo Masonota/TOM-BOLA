@@ -1,0 +1,51 @@
+name: macOS DMG
+
+on:
+  push:
+    branches:
+      - revisione-testi-tauri
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build TOM-BOLA 1.0.0 macOS DMG
+    runs-on: macos-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch Rust dependencies
+        run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Install Tauri CLI 2
+        run: cargo install tauri-cli --version '^2' --locked
+
+      - name: Build and verify macOS DMG
+        run: |
+          cargo tauri build --bundles dmg --config '{"version":"1.0.0"}'
+          DMG=$(find src-tauri/target/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
+          test -n "$DMG"
+          test -s "$DMG"
+          hdiutil verify "$DMG"
+          shasum -a 256 "$DMG"
+
+      - name: Upload macOS DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-1.0.0-macos-dmg
+          path: src-tauri/target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 30
