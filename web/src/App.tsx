@@ -48,6 +48,7 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
   const [singleDrawn, setSingleDrawn] = useState<number[]>([]);
   const [gameEvents, setGameEvents] = useState<GameEvent[]>([]);
   const [drawLoading, setDrawLoading] = useState(false);
+  const [leaveLoading, setLeaveLoading] = useState(false);
   const [gameError, setGameError] = useState("");
   const [liveStatus, setLiveStatus] = useState(status);
   const [donationVisible, setDonationVisible] = useState(false);
@@ -178,6 +179,23 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
     }
   };
 
+  const handleBack = async () => {
+    if (mode === "multi" && supabase) {
+      setLeaveLoading(true);
+      setGameError("");
+      try {
+        const { error: leaveError } = await supabase.rpc("leave_multi_game", { p_game_id: gameId });
+        if (leaveError) throw leaveError;
+      } catch (caught) {
+        setGameError(caught instanceof Error ? caught.message : "Non è stato possibile uscire dalla partita.");
+        setLeaveLoading(false);
+        return;
+      }
+      setLeaveLoading(false);
+    }
+    onBack();
+  };
+
   const prizes = gameEvents.filter((event) => event.event_type === "prize_won");
   const isFinished = liveStatus === "finished" || gameEvents.some((event) => event.event_type === "game_finished");
 
@@ -201,7 +219,7 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
           <h2>La tua cartella</h2>
           <p className="muted">Partita {gameId.slice(0, 8)} · {isFinished ? "Terminata" : liveStatus === "active" ? "In corso" : liveStatus === "countdown" ? "In partenza" : "In attesa"}</p>
         </div>
-        <button className="text-action" type="button" onClick={onBack}>Torna alla lobby</button>
+        <button className="text-action" type="button" onClick={() => void handleBack()} disabled={leaveLoading}>{leaveLoading ? "Uscita…" : "Torna alla lobby"}</button>
       </div>
 
       <div className="card-board" aria-label="Cartella della tombola">
