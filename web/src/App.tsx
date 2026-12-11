@@ -72,6 +72,14 @@ function GameBoard({ mode, gameId, status, card, onBack }: {
       }, (change) => {
         if (active) applyEvent(change.new as GameEvent);
       })
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "games",
+        filter: `id=eq.${gameId}`,
+      }, (change) => {
+        if (active) setLiveStatus(String((change.new as { status: string }).status));
+      })
       .subscribe();
 
     const loadEvents = async () => {
