@@ -29,7 +29,7 @@ type TombolaCard = (number | null)[][];
 const PENDING_REGISTRATION_KEY = "tom-bola-pending-registration";
 const PRIVACY_NOTICE_VERSION = "draft-1";
 
-export default function GameBoard({ mode, gameId, status, card, onBack }: {
+function GameBoard({ mode, gameId, status, card, onBack }: {
   mode: Mode;
   gameId: string;
   status: string;
@@ -108,7 +108,7 @@ export default function GameBoard({ mode, gameId, status, card, onBack }: {
   );
 }
 
-function App() {
+export default function App() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
