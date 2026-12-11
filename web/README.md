@@ -14,7 +14,7 @@ Applicazione web separata dall'app desktop TOM-BOLA.
 1. Crea un progetto Supabase dedicato a TOM-BOLA Web.
 2. In Authentication > Providers abilita l'accesso **Email** e configura l'invio dei link di accesso. L'accesso anonimo non è più usato.
 3. In Authentication > URL Configuration aggiungi gli URL locali e quelli del futuro ambiente di test tra i redirect consentiti.
-4. Applica in ordine le migrazioni `0001_game_lobby.sql`, `0002_email_registration.sql` e `0003_multiplayer_draws.sql` con Supabase CLI (`supabase link` e `supabase db push`), oppure esegui i file SQL nell'editor Supabase nello stesso ordine.
+4. Applica in ordine le migrazioni `0001_game_lobby.sql`, `0002_email_registration.sql` e `0003_multiplayer_draws.sql` e `0004_persistent_scheduler.sql` con Supabase CLI (`supabase link` e `supabase db push`), oppure esegui i file SQL nell'editor Supabase nello stesso ordine.
 5. Verifica che le tabelle `games` e `game_events` siano incluse nella publication `supabase_realtime`.
 6. Copia `.env.example` in `.env.local` e inserisci Project URL e publishable/anon key. Non inserire mai la `service_role` key nel frontend.
 
