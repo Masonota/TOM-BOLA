@@ -276,7 +276,6 @@ html = replaceOnce(html, ` function draw(){
    }
    roll();
  }`, 'four-second animated draw sequence');
-html = replaceOnce(html, 'speak(pick,stories[pick]?.text);', 'speak(pick);', 'number-only speech call');
 html = replaceOnce(html, 'if(busy||!drawn.length)return;closeDrawPopup();', 'if(busy||!drawn.length)return;closeDrawPopup();if(window.speechSynthesis)speechSynthesis.cancel();', 'stop speech when undoing');
 html = replaceOnce(
   html,
