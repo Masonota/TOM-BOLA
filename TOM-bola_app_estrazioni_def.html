@@ -126,6 +126,16 @@ header{flex:0 0 auto}.art-rail{flex:0 0 46px;height:46px}
 @media(max-width:760px){html,body{height:auto;min-height:100%;overflow:auto}body{min-height:100vh}.art-rail{display:none}.board-main{flex:1 0 auto;min-height:56vh;padding:8px}.board-panel{min-height:54vh}.number-col{grid-template-rows:18px repeat(11,minmax(26px,1fr));gap:3px}.cell{font-size:clamp(11px,3vw,20px)}.game-controls{grid-template-columns:1fr 1fr;padding:0 8px 10px}.draw-action,.historypanel,.options-panel{grid-column:1/-1}.draw-action{min-height:50px}.historypanel{min-height:62px}.options-panel[open]{grid-column:1/-1}.options-content{grid-template-columns:1fr}.options-content .status{grid-column:auto}.popup-card{padding:34px 20px}.popup-card .number{font-size:clamp(100px,30vw,180px)}}
 /* Piccoli ritocchi al marchio e alla sequenza delle illustrazioni */
 header .brand-stack{transform:translateY(-8px)}
+/* Header fit: logo and BOLA must stay fully inside the app viewport. */
+header{height:78px;min-height:78px;padding:5px 16px}
+header .brand-lockup img{width:64px;height:64px}
+header .brand-stack{transform:none}
+@media(max-height:700px){
+ header{height:70px;min-height:70px}
+ header .brand-lockup img{width:56px;height:56px}
+ header .brand{font-size:clamp(34px,3.3vw,42px)}
+ header .sub{font-size:9px;margin-top:1px}
+}
 </style></head><body>
 <header>
   <div class="brand-lockup">
