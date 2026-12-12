@@ -15,6 +15,17 @@ const pageErrors=[];
 page.on('pageerror',error=>pageErrors.push(error.message));
 try{
   await page.setContent(html,{waitUntil:'load'});
+  const headerSpacing=await page.evaluate(()=>{
+    const header=document.querySelector('header'),sub=document.querySelector('header .sub');
+    const h=header.getBoundingClientRect(),s=sub.getBoundingClientRect();
+    const border=parseFloat(getComputedStyle(header).borderBottomWidth)||0;
+    return h.bottom-border-s.bottom;
+  });
+  assert.ok(headerSpacing>=8,'The TOM tagline is still too close to the red rule: '+headerSpacing+'px.');
+  const eyeSequence=await page.locator('.art-rail img').evaluateAll(imgs=>imgs.map(img=>img.alt==='Occhio'));
+  assert.equal(eyeSequence.length,14,'Expected all 14 illustrations in the art rail.');
+  assert.equal(eyeSequence.filter(Boolean).length,7,'Expected seven eye illustrations.');
+  for(let i=1;i<eyeSequence.length;i++)assert.ok(!(eyeSequence[i-1]&&eyeSequence[i]),'Two eye illustrations are adjacent at positions '+i+' and '+(i+1)+'.');
   await page.evaluate(()=>{
     if(typeof AudioContext!=='function'||!window.AudioBufferSourceNode)throw new Error('Web Audio API is unavailable in Chromium.');
     window.__tomWaveStarts=0;
