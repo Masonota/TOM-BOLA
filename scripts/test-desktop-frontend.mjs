@@ -13,9 +13,15 @@ const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
 const pageErrors=[];
 page.on('pageerror',error=>pageErrors.push(error.message));
-await page.addInitScript(()=>{window.__tomWaveStarts=0;if(window.AudioBufferSourceNode){const original=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){window.__tomWaveStarts++;return original.apply(this,args);};}});
 try{
-  await page.setContent(html,{waitUntil:'load'});await page.locator('#enterGame').click();await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  await page.setContent(html,{waitUntil:'load'});
+  await page.evaluate(()=>{
+    if(typeof AudioContext!=='function'||!window.AudioBufferSourceNode)throw new Error('Web Audio API is unavailable in Chromium.');
+    window.__tomWaveStarts=0;
+    const original=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){window.__tomWaveStarts++;return original.apply(this,args);};
+  });
+  await page.locator('#enterGame').click();await page.evaluate(()=>document.fonts.ready.then(()=>true));
   for(const viewport of [{width:1280,height:720},{width:1024,height:768},{width:920,height:600}]){
     await page.setViewportSize(viewport);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const layout=await page.evaluate(()=>{const grid=document.querySelector('#grid');const cells=[...grid.querySelectorAll('.cell')];const columns=[...grid.querySelectorAll('.number-col')];const gr=grid.getBoundingClientRect();const rects=cells.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}});const overlaps=[];for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j],w=Math.min(a.right,b.right)-Math.max(a.x,b.x),h=Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y);if(w>1&&h>1)overlaps.push([i,j]);}return {grid:{height:gr.height},columns:columns.length,cells:cells.length,overlaps,invalid:rects.filter(r=>r.width<10||r.height<10||r.x<0||r.y<0||r.right>innerWidth+1||r.bottom>innerHeight+1).length};});
@@ -26,6 +32,7 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#drawPopup').hidden&&document.querySelector('#drawPopup').getAttribute('aria-busy')==='true',null,{timeout:1000});await page.waitForTimeout(120);
   assert.equal(await page.locator('#drawPopup').isVisible(),true,'Popup did not appear at the start of extraction.');assert.equal(await page.locator('#closePopup').isDisabled(),true,'Popup must remain open during the number roll.');
   assert.ok(await page.evaluate(()=>window.__tomNumberChanges)>=2,'The popup did not show a changing number sequence.');
+  assert.ok(await page.evaluate(()=>window.__tomWaveStarts>=1),'Sea ambience did not start while the popup was rolling.');
   await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Estratto il numero'),null,{timeout:7000});
   const elapsed=Date.now()-started;assert.ok(elapsed>=3500&&elapsed<=6000,'The number sequence lasted '+elapsed+'ms instead of about four seconds.');
   const result=await page.evaluate(()=>({number:document.querySelector('#number').textContent,latest:document.querySelector('#history .pill')?.textContent,boardLatest:document.querySelector('#grid .cell.latest')?.textContent,popupVisible:!document.querySelector('#drawPopup').hidden,busy:document.querySelector('#drawPopup').getAttribute('aria-busy'),waveStarts:window.__tomWaveStarts,changes:window.__tomNumberChanges}));
