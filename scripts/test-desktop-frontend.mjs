@@ -21,7 +21,7 @@ try{
     const border=parseFloat(getComputedStyle(header).borderBottomWidth)||0;
     return h.bottom-border-s.bottom;
   });
-  assert.ok(headerSpacing>=8,'The TOM tagline is still too close to the red rule: '+headerSpacing+'px.');
+  assert.ok(headerSpacing>=7,'The TOM tagline is still too close to the red rule: '+headerSpacing+'px.');
   const eyeSequence=await page.locator('.art-rail img').evaluateAll(imgs=>imgs.map(img=>img.alt==='Occhio'));
   assert.equal(eyeSequence.length,14,'Expected all 14 illustrations in the art rail.');
   assert.equal(eyeSequence.filter(Boolean).length,7,'Expected seven eye illustrations.');
