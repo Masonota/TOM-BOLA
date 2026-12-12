@@ -38,6 +38,14 @@ jobs:
       - name: Test generated frontend in Chromium
         run: node scripts/test-desktop-frontend.mjs
 
+      - name: Upload desktop layout previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-preview-macos
+          path: ${{ runner.temp }}/tombola-preview/*.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
