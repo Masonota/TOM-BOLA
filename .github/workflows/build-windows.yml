@@ -41,6 +41,14 @@ jobs:
         shell: pwsh
         run: node scripts/test-desktop-frontend.mjs
 
+      - name: Upload desktop layout previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-preview-windows
+          path: ${{ runner.temp }}/tombola-preview/*.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Install Rust MSVC target
         uses: dtolnay/rust-toolchain@stable
         with:
