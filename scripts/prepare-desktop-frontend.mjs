@@ -106,8 +106,8 @@ html = replaceOnce(
 );
 html = replaceOnce(
   html,
-  '<div style="font-size:12px;opacity:.75;margin-top:5px">Voce di conduzione · ritmo deciso</div>',
-  '<div id="voiceStatus" role="status" aria-live="polite" style="font-size:12px;opacity:.75;margin-top:5px">Controllo delle voci italiane locali…</div>',
+  '<div class="voice-tools"><select id="voiceChoice" aria-label="Voce italiana"><option value="">Scelta automatica della voce italiana</option></select><button class="btn" id="testVoice" type="button">Prova la voce</button></div>',
+  '<div class="voice-tools"><select id="voiceChoice" aria-label="Voce italiana"><option value="">Scelta automatica della voce italiana locale</option></select><button class="btn" id="testVoice" type="button">Prova la voce</button></div><div id="voiceStatus" role="status" aria-live="polite" style="font-size:12px;opacity:.75;margin-top:5px">Controllo delle voci italiane locali…</div>',
   'voice status element',
 );
 html = replaceOnce(
