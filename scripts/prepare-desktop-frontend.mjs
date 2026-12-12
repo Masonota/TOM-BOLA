@@ -9,13 +9,7 @@ const outputPath = resolve(outputDirectory, 'index.html');
 
 function replaceOnce(source, original, replacement, description) {
   const first = source.indexOf(original);
-  if (first === -1) {
-    // The source HTML may already contain a newer inclusive-text revision or
-    // a desktop adjustment applied directly to the base file. Treat those
-    // transformations as complete when the replacement is already present.
-    if (replacement === '' || source.includes(replacement)) return source;
-    throw new Error(`Expected one source match (or an already-applied replacement) for ${description}.`);
-  }
+  if (first === -1) throw new Error(`Expected exactly one source match for ${description}.`);
   if (source.indexOf(original, first + original.length) !== -1) {
     throw new Error(`Expected exactly one source match for ${description}.`);
   }
@@ -38,6 +32,7 @@ if (!existingSeaMap || !existingSailboat) {
 
 const welcomeStyles = `
 #welcomeScreen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow-y:auto;box-sizing:border-box;padding:clamp(14px,4vw,48px);background:linear-gradient(145deg,#062f52 0%,#0b568e 58%,#073759 100%);color:#18334d}
+#gameApp{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 #welcomeScreen[hidden]{display:none}
 .welcome-card{position:relative;isolation:isolate;overflow:hidden;width:min(900px,100%);box-sizing:border-box;padding:clamp(24px,5vw,58px);border:1px solid #ffffffa8;border-radius:24px;background:#fff;box-shadow:0 24px 70px #001c3670;text-align:center}
 .welcome-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
@@ -97,13 +92,6 @@ const welcomeMarkup = `
 html = replaceOnce(html, '<body>', `<body>${welcomeMarkup}`, 'welcome screen and inert game');
 html = replaceOnce(html, '<script>', '</div>\n<script>', 'close game interface wrapper');
 
-html = replaceOnce(html, 'Leggi numero e didascalia', 'Leggi il numero estratto', 'voice control label');
-html = replaceOnce(
-  html,
-  '<label><input id="waves" type="checkbox" checked> Onde durante l’estrazione</label>',
-  '',
-  'remove standalone wave control',
-);
 html = replaceOnce(
   html,
   '<div class="voice-tools"><select id="voiceChoice" aria-label="Voce italiana"><option value="">Scelta automatica della voce italiana</option></select><button class="btn" id="testVoice" type="button">Prova la voce</button></div>',
@@ -143,8 +131,6 @@ html = replaceOnce(
 html = replaceOnce(html, 'o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+.03);', 'o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+duration+.03);', 'tone output routing');
 html = replaceOnce(html, 'const a=audio();if(!a||waveNodes)return;', "const a=audio();if(!a||!$('sound').checked||waveNodes)return;", 'wave mute guard');
 html = replaceOnce(html, 'low.connect(gain);gain.connect(a.destination);', 'low.connect(gain);gain.connect(masterGain);', 'wave output routing');
-html = replaceOnce(html, "function syncWaves(){if(busy&&$('waves').checked)startWaves();else stopWaves()}", "function syncWaves(){if(busy&&$('sound').checked)startWaves();else stopWaves()}", 'wave synchronization');
-html = replaceOnce(html, "if($('waves').checked)startWaves();", 'syncWaves();', 'start waves with master sound control');
 
 const voiceStart = html.indexOf(' let italianVoices=[];');
 const drawStart = html.indexOf(' function draw(){', voiceStart);
@@ -199,10 +185,16 @@ const voiceBlock = ` let italianVoices=[];
    speechSynthesis.speak(utterance);
  }
  function speak(n){if(!$('voice').checked)return;sayPhrase(n);}
+
+ function openDrawPopup(){ $('drawPopup').hidden=false;$('closePopup').focus(); }
+ function closeDrawPopup(){ if(!$('drawPopup').hidden){$('drawPopup').hidden=true;$('draw').focus();} }
+ $('closePopup').addEventListener('click',closeDrawPopup);
+ $('drawPopup').addEventListener('click',e=>{if(e.target===$('drawPopup'))closeDrawPopup();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawPopup').hidden)closeDrawPopup();});
 `;
 html = html.slice(0, voiceStart) + voiceBlock + html.slice(drawStart);
-html = replaceOnce(html, '<option value="">Scelta automatica della voce italiana</option>', '<option value="">Scelta automatica della voce italiana locale</option>', 'voice option label');
 html = replaceOnce(html, 'speak(pick,stories[pick]?.text);', 'speak(pick);', 'number-only speech call');
+html = replaceOnce(html, 'if(busy||!drawn.length)return;closeDrawPopup();', 'if(busy||!drawn.length)return;closeDrawPopup();if(window.speechSynthesis)speechSynthesis.cancel();', 'stop speech when undoing');
 html = replaceOnce(
   html,
   'const $=id=>document.getElementById(id), nums=Array.from({length:90},(_,i)=>i+1);',
@@ -217,11 +209,12 @@ html = replaceOnce(
 html = replaceOnce(
   html,
   ` function reset(){
-   if(busy)return;if(drawn.length&&!confirm('Vuoi iniziare una nuova partita?'))return;
+   if(busy)return;closeDrawPopup();if(drawn.length&&!confirm('Vuoi iniziare una nuova partita?'))return;
    drawn=[];$('number').textContent='—';$('status').textContent='Nuova partita pronta.';render();
  }`,
   ` function reset(){
-   if(busy)return;
+   if(busy)return;if(drawn.length&&!confirm('Vuoi iniziare una nuova partita?'))return;
+   closeDrawPopup();if(window.speechSynthesis)speechSynthesis.cancel();
    drawn=[];$('number').textContent='—';$('status').textContent='Nuova partita pronta.';render();
  }`,
   'desktop reset confirmation',
@@ -240,7 +233,7 @@ html = replaceOnce(
  if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
  $('voiceChoice').addEventListener('change',()=>{if($('voiceChoice').value){} });
  $('testVoice').onclick=()=>sayPhrase(42,'');
- $('waves').addEventListener('change',syncWaves);`,
+ $('sound').addEventListener('change',syncWaves);`,
   ` $('draw').onclick=draw;$('undo').onclick=undo;$('reset').onclick=reset;
  $('testVoice').onclick=()=>sayPhrase(42,true);
  $('sound').addEventListener('change',updateSound);
