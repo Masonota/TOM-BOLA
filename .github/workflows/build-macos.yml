@@ -28,6 +28,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install Chromium and validate desktop frontend
+        run: |
+          TEST_ROOT="$RUNNER_TEMP/tombola-playwright"
+          npm install --prefix "$TEST_ROOT" playwright
+          node "$TEST_ROOT/node_modules/playwright/cli.js" install chromium
+          echo "PLAYWRIGHT_NODE_MODULES=$TEST_ROOT/node_modules" >> "$GITHUB_ENV"
+
+      - name: Test generated frontend in Chromium
+        run: node scripts/test-desktop-frontend.mjs
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
