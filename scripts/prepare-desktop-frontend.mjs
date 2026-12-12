@@ -32,7 +32,14 @@ if (!existingSeaMap || !existingSailboat) {
 
 const welcomeStyles = `
 #welcomeScreen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow-y:auto;box-sizing:border-box;padding:clamp(14px,4vw,48px);background:linear-gradient(145deg,#062f52 0%,#0b568e 58%,#073759 100%);color:#18334d}
-#gameApp{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+#gameApp{display:flex;flex-direction:column;flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+#gameApp .board-main{flex:1 1 0;height:auto!important;min-height:0!important;overflow:hidden}
+#gameApp .board-panel{flex:1 1 auto;width:100%;min-width:0;min-height:0}
+#gameApp .grid{flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:minmax(0,1fr);grid-auto-flow:column;align-items:stretch}
+#gameApp .number-col{display:grid;width:100%;height:100%;min-width:0;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:18px repeat(11,minmax(0,1fr));align-content:stretch;gap:clamp(2px,.3vh,4px)}
+#gameApp .cell{display:grid;width:100%;height:auto;min-width:0;min-height:0;box-sizing:border-box;aspect-ratio:auto;align-self:stretch;place-items:center}
+#drawPopup[aria-busy="true"] .popup-card{cursor:progress}
+.popup-close:disabled{opacity:.35;cursor:default}
 #welcomeScreen[hidden]{display:none}
 .welcome-card{position:relative;isolation:isolate;overflow:hidden;width:min(900px,100%);box-sizing:border-box;padding:clamp(24px,5vw,58px);border:1px solid #ffffffa8;border-radius:24px;background:#fff;box-shadow:0 24px 70px #001c3670;text-align:center}
 .welcome-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
@@ -131,6 +138,8 @@ html = replaceOnce(
 html = replaceOnce(html, 'o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+.03);', 'o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+duration+.03);', 'tone output routing');
 html = replaceOnce(html, 'const a=audio();if(!a||waveNodes)return;', "const a=audio();if(!a||!$('sound').checked||waveNodes)return;", 'wave mute guard');
 html = replaceOnce(html, 'low.connect(gain);gain.connect(a.destination);', 'low.connect(gain);gain.connect(masterGain);', 'wave output routing');
+html = replaceOnce(html, 'const lfo=a.createOscillator(),depth=a.createGain();lfo.frequency.value=.085;depth.gain.value=.035;', 'const lfo=a.createOscillator(),depth=a.createGain();lfo.frequency.value=.085;depth.gain.value=.018;', 'sea sound modulation');
+html = replaceOnce(html, 'src.start();lfo.start();gain.gain.setTargetAtTime(.045,a.currentTime,.8);', 'src.start();lfo.start();gain.gain.setTargetAtTime(.075,a.currentTime,.18);', 'sea sound fade-in and level');
 
 const voiceStart = html.indexOf(' let italianVoices=[];');
 const drawStart = html.indexOf(' function draw(){', voiceStart);
@@ -186,13 +195,87 @@ const voiceBlock = ` let italianVoices=[];
  }
  function speak(n){if(!$('voice').checked)return;sayPhrase(n);}
 
- function openDrawPopup(){ $('drawPopup').hidden=false;$('closePopup').focus(); }
- function closeDrawPopup(){ if(!$('drawPopup').hidden){$('drawPopup').hidden=true;$('draw').focus();} }
+ function openDrawPopup(){
+   const popup=$('drawPopup');popup.hidden=false;popup.tabIndex=-1;
+   popup.setAttribute('aria-busy',busy?'true':'false');
+   $('closePopup').disabled=busy;popup.focus();
+ }
+ function closeDrawPopup(){
+   if(busy)return;
+   if(!$('drawPopup').hidden){$('drawPopup').hidden=true;$('draw').focus();}
+ }
  $('closePopup').addEventListener('click',closeDrawPopup);
  $('drawPopup').addEventListener('click',e=>{if(e.target===$('drawPopup'))closeDrawPopup();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawPopup').hidden)closeDrawPopup();});
 `;
 html = html.slice(0, voiceStart) + voiceBlock + html.slice(drawStart);
+html = replaceOnce(html, ` function draw(){
+   if(busy||drawn.length===90)return;
+   busy=true;render();const rem=nums.filter(n=>!drawn.includes(n)),pick=rem[Math.floor(Math.random()*rem.length)];
+   const box=document.querySelector('.drawbox'),number=$('number');box.classList.add('drawing');number.classList.add('rolling');
+   if($('sound').checked)startWaves();
+   tone(110,.18,.06,'triangle');
+   let ticks=0;
+   const total=30;
+   function roll(){
+     number.textContent=rem[Math.floor(Math.random()*rem.length)];
+     ticks++;
+     if(ticks<total){
+       const progress=ticks/total;
+       const delay=48+Math.pow(progress,2.4)*145;
+       timer=setTimeout(roll,delay);
+     }else{
+       drawn.push(pick);number.textContent=pick;number.classList.remove('rolling');stopWaves();
+       number.classList.remove('pop');void number.offsetWidth;number.classList.add('pop');
+       box.classList.remove('drawing');busy=false;render();openDrawPopup();
+       tone(523,.22,.12,'sine');tone(659,.25,.13,'sine',.13);tone(784,.42,.14,'sine',.28);
+       speak(pick,stories[pick]?.text);$('status').textContent='Estratto il numero '+pick+'.';
+     }
+   }
+   roll();
+ }`, ` function draw(){
+   if(busy||drawn.length===90)return;
+   busy=true;
+   const rem=nums.filter(n=>!drawn.includes(n));
+   const pick=rem[Math.floor(Math.random()*rem.length)];
+   const popup=$('drawPopup'),card=popup.querySelector('.popup-card'),number=$('number');
+   render();
+   $('label').textContent='ESTRAZIONE IN CORSO';
+   $('caption').textContent='I numeri stanno scorrendo…';
+   showStory(null);
+   number.textContent='—';number.classList.remove('pop');number.classList.add('rolling');
+   card.classList.add('drawing');
+   popup.setAttribute('aria-busy','true');
+   openDrawPopup();
+   if($('sound').checked)startWaves();
+   tone(110,.18,.06,'triangle');
+   let ticks=0;
+   const total=40;
+   function finish(){
+     drawn.push(pick);
+     number.textContent=pick;
+     number.classList.remove('rolling');
+     number.classList.remove('pop');void number.offsetWidth;number.classList.add('pop');
+     card.classList.remove('drawing');
+     stopWaves();
+     busy=false;timer=null;
+     popup.setAttribute('aria-busy','false');$('closePopup').disabled=false;
+     $('label').textContent='NUMERO ESTRATTO';
+     render();
+     tone(523,.22,.12,'sine');tone(659,.25,.13,'sine',.13);tone(784,.42,.14,'sine',.28);
+     speak(pick);$('status').textContent='Estratto il numero '+pick+'.';
+   }
+   function roll(){
+     number.textContent=rem[Math.floor(Math.random()*rem.length)];
+     ticks++;
+     if(ticks<total){
+       const progress=ticks/(total-1);
+       const delay=25+220*progress*progress;
+       timer=setTimeout(roll,delay);
+     }else finish();
+   }
+   roll();
+ }`, 'four-second animated draw sequence');
 html = replaceOnce(html, 'speak(pick,stories[pick]?.text);', 'speak(pick);', 'number-only speech call');
 html = replaceOnce(html, 'if(busy||!drawn.length)return;closeDrawPopup();', 'if(busy||!drawn.length)return;closeDrawPopup();if(window.speechSynthesis)speechSynthesis.cancel();', 'stop speech when undoing');
 html = replaceOnce(
