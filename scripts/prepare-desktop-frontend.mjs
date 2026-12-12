@@ -9,7 +9,14 @@ const outputPath = resolve(outputDirectory, 'index.html');
 
 function replaceOnce(source, original, replacement, description) {
   const first = source.indexOf(original);
-  if (first === -1 || source.indexOf(original, first + original.length) !== -1) {
+  if (first === -1) {
+    // The source HTML may already contain a newer inclusive-text revision or
+    // a desktop adjustment applied directly to the base file. Treat those
+    // transformations as complete when the replacement is already present.
+    if (replacement === '' || source.includes(replacement)) return source;
+    throw new Error(`Expected one source match (or an already-applied replacement) for ${description}.`);
+  }
+  if (source.indexOf(original, first + original.length) !== -1) {
     throw new Error(`Expected exactly one source match for ${description}.`);
   }
   return source.slice(0, first) + replacement + source.slice(first + original.length);
