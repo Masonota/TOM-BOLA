@@ -402,4 +402,24 @@ export const stories: Record<number, TombolaStory> = {
     url: "https://civilmrcc.eu/july-2022/"
   }
 
+  "5": {
+    text: "Le persone presenti a bordo durante la prima missione di TOM.",
+    source: "TOM · PRIMA MISSIONE, NOVEMBRE 2024",
+    url: "https://tuttigliocchisulmediterraneo.org/prima-missione-novembre-2024/"
+  },
+  "8": {
+    text: "Le persone dell’equipaggio della seconda missione di TOM.",
+    source: "TOM · SECONDA MISSIONE, FEBBRAIO 2025",
+    url: "https://tuttigliocchisulmediterraneo.org/seconda-missione-febbraio-2025/"
+  },
+  "35": {
+    text: "Lampedusa si trova a circa 35°30′ di latitudine nord.",
+    source: "TOM · LAMPEDUSA",
+    url: "https://tuttigliocchisulmediterraneo.org/"
+  },
+  "49": {
+    text: "Le persone soccorse durante la prima missione di TOM, nel novembre 2024.",
+    source: "TOM · PRIMA MISSIONE, NOVEMBRE 2024",
+    url: "https://tuttigliocchisulmediterraneo.org/prima-missione-novembre-2024/"
+  }
 };
