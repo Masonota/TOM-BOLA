@@ -300,7 +300,7 @@ export const stories: Record<number, TombolaStory> = {
     "text": "Il 17 gennaio 2026 la Ocean Viking contribuì a portare in salvo 90 persone: 46 soccorse direttamente e 44 già assistite da un mercantile.",
     "source": "SOS MEDITERRANEE · GENNAIO 2026",
     "url": "https://sosmediterranee.it/2026/01/20/90-persone-salvate-dal-team-della-ocean-viking/"
-  }
+  },
   "30": {
     text: "Il decreto-legge 145/2024 prevede il fermo amministrativo della nave da 30 a 60 giorni nei casi di violazione del provvedimento previsto dalla norma.",
     source: "Gazzetta Ufficiale · DL 145/2024, art. 11",
@@ -400,7 +400,7 @@ export const stories: Record<number, TombolaStory> = {
     text: "Il 31 luglio 2022, Nadir assistette 88 persone su un’imbarcazione alla deriva vicino a Lampedusa, fino all’arrivo di Sea-Eye 4.",
     source: "CIVILMRCC · LUGLIO 2022",
     url: "https://civilmrcc.eu/july-2022/"
-  }
+  },
 
   "5": {
     text: "Le persone presenti a bordo durante la prima missione di TOM.",
