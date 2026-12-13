@@ -304,7 +304,7 @@ export const stories: Record<number, TombolaStory> = {
   "30": {
     text: "Il decreto-legge 145/2024 prevede il fermo amministrativo della nave da 30 a 60 giorni nei casi di violazione del provvedimento previsto dalla norma.",
     source: "Gazzetta Ufficiale · DL 145/2024, art. 11",
-    url: "https://www.gazzettaufficiale.it/eli/id/2024/12/10/24A06589/sg"
+    url: "https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.codiceRedazionale=24A06589&art.dataPubblicazioneGazzetta=2024-12-10&art.flagTipoArticolo=0&art.idArticolo=11&art.idGruppo=3&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.progressivo=0"
   },
   "34": {
     text: "Il 29 aprile 2023, dopo l’avvistamento di Seabird 2, la Life Support soccorse 34 persone da un’imbarcazione in difficoltà.",
