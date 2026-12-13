@@ -136,6 +136,11 @@ header .brand-stack{transform:none}
  header .brand{font-size:clamp(34px,3.3vw,42px)}
  header .sub{font-size:9px;margin-top:1px}
 }
+
+/* Fix robusto: le nove colonne devono occupare tutta l'altezza del tabellone. */
+.board-panel>.grid{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;align-content:stretch!important;flex:1 1 0!important;height:100%!important;min-height:0!important}
+.board-panel>.grid>.number-col{display:grid!important;height:100%!important;min-height:0!important;align-self:stretch!important;grid-template-rows:18px repeat(11,minmax(0,1fr))!important}
+.board-panel>.grid>.number-col>.cell{height:auto!important;min-height:0!important}
 </style></head><body>
 <header>
   <div class="brand-lockup">
@@ -552,8 +557,10 @@ header .brand-stack{transform:none}
  function preferredVoice(){
    const selected=$('voiceChoice')?.value;
    if(selected){const found=italianVoices.find(v=>v.name===selected);if(found)return found;}
-   const rank=v=>{const n=(v.name+' '+v.voiceURI).toLowerCase();return (/premium|natural|neural|enhanced/.test(n)?4:0)+(/alice|luca|federica|elsa|paola|giorgio|diego/.test(n)?2:0)+(/it-it/.test(v.lang.toLowerCase())?2:0)};
-   return [...italianVoices].sort((a,b)=>rank(b)-rank(a))[0]||null;
+   const exactItalian=italianVoices.filter(v=>/^it[-_]it$/i.test(v.lang));
+   const candidates=exactItalian.length?exactItalian:italianVoices;
+   const rank=v=>{const n=(v.name+' '+v.voiceURI).toLowerCase();return (/premium|natural|neural|enhanced/.test(n)?2:0)+(/alice|luca|federica|elsa|paola|giorgio|diego/.test(n)?1:0)};
+   return [...candidates].sort((a,b)=>rank(b)-rank(a))[0]||null;
  }
  function loadVoices(){
    if(!window.speechSynthesis)return;
@@ -586,7 +593,9 @@ header .brand-stack{transform:none}
  function draw(){
    if(busy||drawn.length===90)return;
    busy=true;render();const rem=nums.filter(n=>!drawn.includes(n)),pick=rem[Math.floor(Math.random()*rem.length)];
-   const box=document.querySelector('.drawbox'),number=$('number');box.classList.add('drawing');number.classList.add('rolling');
+   const box=document.querySelector('.drawbox'),number=$('number');
+   number.textContent='—';box.classList.add('drawing');number.classList.add('rolling');
+   openDrawPopup();
    if($('sound').checked)startWaves();
    tone(110,.18,.06,'triangle');
    let ticks=0;
@@ -601,9 +610,9 @@ header .brand-stack{transform:none}
      }else{
        drawn.push(pick);number.textContent=pick;number.classList.remove('rolling');stopWaves();
        number.classList.remove('pop');void number.offsetWidth;number.classList.add('pop');
-       box.classList.remove('drawing');busy=false;render();openDrawPopup();
+       box.classList.remove('drawing');busy=false;render();
        tone(523,.22,.12,'sine');tone(659,.25,.13,'sine',.13);tone(784,.42,.14,'sine',.28);
-       speak(pick,stories[pick]?.text);$('status').textContent='Estratto il numero '+pick+'.';
+       speak(pick);$('status').textContent='Estratto il numero '+pick+'.';
      }
    }
    roll();
