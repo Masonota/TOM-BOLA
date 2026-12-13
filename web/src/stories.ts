@@ -300,5 +300,126 @@ export const stories: Record<number, TombolaStory> = {
     "text": "Il 17 gennaio 2026 la Ocean Viking contribuì a portare in salvo 90 persone: 46 soccorse direttamente e 44 già assistite da un mercantile.",
     "source": "SOS MEDITERRANEE · GENNAIO 2026",
     "url": "https://sosmediterranee.it/2026/01/20/90-persone-salvate-dal-team-della-ocean-viking/"
+  },
+  "30": {
+    text: "Il decreto-legge 145/2024 prevede il fermo amministrativo della nave da 30 a 60 giorni nei casi di violazione del provvedimento previsto dalla norma.",
+    source: "Gazzetta Ufficiale · DL 145/2024, art. 11",
+    url: "https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.codiceRedazionale=24A06589&art.dataPubblicazioneGazzetta=2024-12-10&art.flagTipoArticolo=0&art.idArticolo=11&art.idGruppo=3&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.progressivo=0"
+  },
+  "34": {
+    text: "Il 29 aprile 2023, dopo l’avvistamento di Seabird 2, la Life Support soccorse 34 persone da un’imbarcazione in difficoltà.",
+    source: "CIVILMRCC · APRILE 2023",
+    url: "https://civilmrcc.eu/diary/april-2023/"
+  },
+  "38": {
+    text: "Il 27 aprile 2023, la nave Astral soccorse 38 persone in difficoltà fuggite dalla Tunisia.",
+    source: "CIVILMRCC · APRILE 2023",
+    url: "https://civilmrcc.eu/diary/april-2023/"
+  },
+  "39": {
+    text: "Il 10 settembre 2023, Nadir e Sea Punk 1 intervennero per assistere 39 persone in condizioni mediche precarie.",
+    source: "CIVILMRCC · SETTEMBRE 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  "40": {
+    text: "I sopravvissuti riferirono che altre 40 persone risultavano disperse dopo un naufragio a cui avevano assistito.",
+    source: "CIVILMRCC · SETTEMBRE 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  "47": {
+    text: "Il 21 aprile 2026, Nadir soccorse 47 persone da un gommone vicino alla piattaforma petrolifera Didon.",
+    source: "CIVILMRCC · APRILE 2026",
+    url: "https://civilmrcc.eu/diary/april-2026/"
+  },
+  "48": {
+    text: "Il 17 giugno 2024, Mare*Go, SeaBird 1 e Alarm Phone coordinarono l’assistenza a un gommone con 48 persone, poi sbarcate a Lampedusa.",
+    source: "CIVILMRCC · GIUGNO 2024",
+    url: "https://civilmrcc.eu/diary/june-2024/"
+  },
+  "52": {
+    text: "Il 25 luglio 2022, Geo Barents soccorse 52 persone da un’imbarcazione di legno; entrambe le imbarcazioni coinvolte avevano contattato Alarm Phone.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/july-2022/"
+  },
+  "54": {
+    text: "Il 2 settembre 2026, Louise Michel soccorse 54 persone vicino alla piattaforma Vali; tra loro c’erano tre bambini.",
+    source: "CIVILMRCC · SETTEMBRE 2026",
+    url: "https://civilmrcc.eu/diary/september-2026/"
+  },
+  "57": {
+    text: "Il 15 agosto 2024, Geo Barents soccorse 57 persone da un gommone sovraffollato in acque internazionali, dopo una segnalazione di Alarm Phone.",
+    source: "CIVILMRCC · AGOSTO 2024",
+    url: "https://civilmrcc.eu/diary/august-2024/"
+  },
+  "58": {
+    text: "Il 29 settembre 2023, Louise Michel soccorse 58 persone che avevano chiesto aiuto ad Alarm Phone. La sorte di altre 50 persone respinte verso la Libia rimase sconosciuta.",
+    source: "CIVILMRCC · SETTEMBRE 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  "59": {
+    text: "Durante la seconda missione TOM, nel febbraio 2025, furono soccorse 59 persone da un’imbarcazione in difficoltà.",
+    source: "TOM · SECONDA MISSIONE, FEBBRAIO 2025",
+    url: "https://tuttigliocchisulmediterraneo.org/seconda-missione-febbraio-2025/"
+  },
+  "63": {
+    text: "Il 3 luglio 2022, dopo una segnalazione di Alarm Phone, Ocean Viking soccorse 63 persone da un’imbarcazione di legno.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/july-2022/"
+  },
+  "64": {
+    text: "Il 5 marzo 2026, Ocean Viking soccorse altre 64 persone dopo un primo intervento; le 100 persone salvate furono poi sbarcate ad Ancona.",
+    source: "CIVILMRCC · MARZO 2026",
+    url: "https://civilmrcc.eu/diary/march-2026/"
+  },
+  "68": {
+    text: "Il 10 settembre 2023, Ocean Viking soccorse 68 persone partite da Zuwara. Fu assegnato il porto di Ancona, a quattro giorni di navigazione.",
+    source: "CIVILMRCC · SETTEMBRE 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  "71": {
+    text: "L’8 aprile 2026, Life Support soccorse 71 persone da un gommone sovraffollato. Il porto assegnato fu La Spezia, a quattro giorni di navigazione.",
+    source: "CIVILMRCC · APRILE 2026",
+    url: "https://civilmrcc.eu/diary/april-2026/"
+  },
+  "75": {
+    text: "Il 3 novembre 2023, Ocean Viking contribuì al soccorso di 75 persone da una barca a vela partita da Izmir, in Turchia.",
+    source: "CIVILMRCC · NOVEMBRE 2023",
+    url: "https://civilmrcc.eu/november-2024/"
+  },
+  "81": {
+    text: "L’11 novembre 2023, il team di Medici Senza Frontiere soccorse 81 persone da un gommone in difficoltà, tra cui 25 bambini.",
+    source: "CIVILMRCC · NOVEMBRE 2023",
+    url: "https://civilmrcc.eu/november-2024/"
+  },
+  "86": {
+    text: "Nel luglio 2022, Alarm Phone ricevette notizia di 86 persone disperse sulla rotta dalla Tunisia verso Lampedusa.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/july-2022/"
+  },
+  "88": {
+    text: "Il 31 luglio 2022, Nadir assistette 88 persone su un’imbarcazione alla deriva vicino a Lampedusa, fino all’arrivo di Sea-Eye 4.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/july-2022/"
+  },
+
+  "5": {
+    text: "Le persone presenti a bordo durante la prima missione di TOM.",
+    source: "TOM · PRIMA MISSIONE, NOVEMBRE 2024",
+    url: "https://tuttigliocchisulmediterraneo.org/prima-missione-novembre-2024/"
+  },
+  "8": {
+    text: "Le persone dell’equipaggio della seconda missione di TOM.",
+    source: "TOM · SECONDA MISSIONE, FEBBRAIO 2025",
+    url: "https://tuttigliocchisulmediterraneo.org/seconda-missione-febbraio-2025/"
+  },
+  "35": {
+    text: "Lampedusa si trova a circa 35°30′ di latitudine nord.",
+    source: "TOM · LAMPEDUSA",
+    url: "https://tuttigliocchisulmediterraneo.org/"
+  },
+  "49": {
+    text: "Le persone soccorse durante la prima missione di TOM, nel novembre 2024.",
+    source: "TOM · PRIMA MISSIONE, NOVEMBRE 2024",
+    url: "https://tuttigliocchisulmediterraneo.org/prima-missione-novembre-2024/"
   }
 };
