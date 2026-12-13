@@ -1,0 +1,69 @@
+name: macOS universal DMG
+
+on:
+  push:
+    branches:
+      - build/windows-ci-1.0.0
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build TOM-BOLA 1.0.0 universal DMG
+    runs-on: macos-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust Apple targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Verify Xcode tools
+        run: xcodebuild -version
+
+      - name: Install Tauri CLI 2
+        run: cargo install tauri-cli --version '^2' --locked
+
+      - name: Fetch Rust dependencies
+        run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Build universal macOS DMG
+        run: cargo tauri build --target universal-apple-darwin --bundles dmg --config '{"version":"1.0.0"}'
+
+      - name: Verify universal app binary
+        shell: bash
+        run: |
+          APP="$(find src-tauri/target -path '*/bundle/macos/TOM-BOLA.app/Contents/MacOS/TOM-BOLA' -type f -print -quit)"
+          if [ -z "$APP" ]; then
+            APP="$(find src-tauri/target -path '*/bundle/macos/*.app/Contents/MacOS/*' -type f -print -quit)"
+          fi
+          test -n "$APP"
+          file "$APP"
+          lipo -verify_arch x86_64 arm64 "$APP"
+
+      - name: Verify DMG
+        shell: bash
+        run: |
+          DMG="$(find src-tauri/target -path '*/bundle/dmg/*.dmg' -type f -print -quit)"
+          test -n "$DMG"
+          hdiutil verify "$DMG"
+          shasum -a 256 "$DMG"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-1.0.0-macos-universal-DMG
+          path: src-tauri/target/**/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 30
