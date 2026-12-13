@@ -33,7 +33,9 @@ if ($config.bundle.resources) {
 }
 
 $buildStarted = Get-Date
-& cargo tauri build --bundles nsis --config '{"version":"1.0.0"}'
+$releaseConfig = '{"version":"1.0.0","bundle":{"windows":{"nsis":{"languages":["Italian"],"displayLanguageSelector":false}}}}'
+Write-Host 'NSIS installer language: Italian'
+& cargo tauri build --bundles nsis --config $releaseConfig
 if ($LASTEXITCODE -ne 0) {
     throw "Tauri Windows build failed with exit code $LASTEXITCODE."
 }

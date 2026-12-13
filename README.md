@@ -1,2 +1,3 @@
 # TOM-BOLA
-estrazioni di numeri di tombola mediterraneo centrale
+
+Una tombola solidale per sostenere TOM – Tutti gli Occhi sul Mediterraneo.

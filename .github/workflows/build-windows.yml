@@ -4,7 +4,12 @@ on:
   push:
     branches:
       - build/windows-ci-1.0.0
+      - revisione-testi-tauri
   workflow_dispatch:
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -23,6 +28,26 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Install Chromium and validate desktop frontend
+        shell: pwsh
+        run: |
+          $testRoot = Join-Path $env:RUNNER_TEMP 'tombola-playwright'
+          npm install --prefix $testRoot playwright
+          node "$testRoot/node_modules/playwright/cli.js" install chromium
+          "PLAYWRIGHT_NODE_MODULES=$testRoot/node_modules" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Test generated frontend in Chromium
+        shell: pwsh
+        run: node scripts/test-desktop-frontend.mjs
+
+      - name: Upload desktop layout previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-preview-windows
+          path: ${{ runner.temp }}/tombola-preview/*.png
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Install Rust MSVC target
         uses: dtolnay/rust-toolchain@stable
