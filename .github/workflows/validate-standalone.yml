@@ -47,21 +47,21 @@ jobs:
             if (!match) throw new Error(file + ': story data block not found.');
             const block = match[1];
             const keys = [...block.matchAll(/^\s*(\d+)\s*:\s*\{/gm)].map(item => item[1]);
-            if (keys.length !== 64 || new Set(keys).size !== 64) {
-              throw new Error(file + ': expected 64 unique caption keys; found ' + keys.length + ', unique ' + new Set(keys).size + '.');
+            if (keys.length !== 84 || new Set(keys).size !== 84) {
+              throw new Error(file + ': expected 84 unique caption keys; found ' + keys.length + ', unique ' + new Set(keys).size + '.');
             }
             for (const field of ['text', 'source', 'url']) {
               const count = block.split(String.fromCharCode(10)).filter(line => line.trimStart().startsWith(field + ':')).length;
-              if (count !== 64) throw new Error(file + ': expected 64 ' + field + ' fields; found ' + count + '.');
+              if (count !== 84) throw new Error(file + ': expected 84 ' + field + ' fields; found ' + count + '.');
             }
             const captions = [...block.matchAll(/text:\s*["']([\s\S]*?)["'],?/g)].map(item => item[1]);
-            if (captions.length !== 64) throw new Error(file + ': incomplete caption text data.');
+            if (captions.length !== 84) throw new Error(file + ': incomplete caption text data.');
             if (/\bminori\b|\bdue uomini erano incoscienti\b|medici e infermieri|voce da presentatore/i.test(captions.join('\n'))) {
               throw new Error(file + ': found a phrase flagged for editorial review.');
             }
 
             if (referenceStories === null) referenceStories = block;
             else if (referenceStories !== block) throw new Error('Caption data differs between the two standalone HTML files.');
-            console.log(file + ': JavaScript valid; 64 unique captions; data matches.');
+            console.log(file + ': JavaScript valid; 84 unique captions; data matches.');
           }
           NODE
