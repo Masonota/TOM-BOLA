@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - revisione-testi-tauri
+      - signpath-main
+      - main
   workflow_dispatch:
 
 concurrency:
@@ -26,7 +28,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
 
       - name: Install Chromium and validate desktop frontend
         run: |
@@ -48,15 +50,25 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
 
       - name: Install Rust targets for Apple Silicon and Intel
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Restore application icons from tracked base64 assets
+        run: |
+          mkdir -p src-tauri/icons
+          for name in icon.png icon.ico icon.icns; do
+            base64 --decode "src-tauri/icons/$name.base64" > "src-tauri/icons/$name"
+            test -s "src-tauri/icons/$name"
+          done
 
       - name: Fetch Rust dependencies
         run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
 
       - name: Install Tauri CLI 2
-        run: cargo install tauri-cli --version '^2' --locked
+        run: cargo install tauri-cli --version 2.13.1 --locked
 
       - name: Build and verify macOS DMG
         run: |
