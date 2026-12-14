@@ -5,6 +5,7 @@ on:
     branches:
       - build/windows-ci-1.0.0
       - revisione-testi-tauri
+      - signpath-main
       - main
   workflow_dispatch:
 
@@ -74,6 +75,17 @@ jobs:
           if (-not $makensis) { throw 'makensis.exe was not found after installing NSIS.' }
           $makensis.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Restore application icons from tracked base64 assets
+        shell: pwsh
+        run: |
+          $iconDirectory = 'src-tauri/icons'
+          New-Item -ItemType Directory -Force -Path $iconDirectory | Out-Null
+          foreach ($name in @('icon.png', 'icon.ico', 'icon.icns')) {
+            $encodedPath = Join-Path $iconDirectory ($name + '.base64')
+            if (-not (Test-Path -LiteralPath $encodedPath)) { throw "Missing encoded icon asset: $encodedPath" }
+            $encoded = (Get-Content -Raw -LiteralPath $encodedPath).Trim()
+            [System.IO.File]::WriteAllBytes((Join-Path $iconDirectory $name), [Convert]::FromBase64String($encoded))
+          }
       - name: Install Tauri CLI 2
         shell: pwsh
         run: cargo install tauri-cli --version 2.13.1 --locked
