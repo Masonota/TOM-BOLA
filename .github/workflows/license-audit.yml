@@ -1,0 +1,31 @@
+name: Rust dependency license audit
+
+on:
+  push:
+    branches:
+      - main
+      - signpath-prep
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  license-audit:
+    name: Check that every Rust dependency uses an OSI-approved license
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked
+
+      - name: Audit dependency licenses
+        run: cargo deny --manifest-path src-tauri/Cargo.toml check licenses
