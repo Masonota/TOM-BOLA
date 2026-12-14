@@ -12,13 +12,13 @@ Third-party binaries and libraries will not be signed with the project's certifi
 
 ## Team roles
 
-The repository currently identifies these GitHub accounts for the release process:
+The current repository history identifies [Masonotarianni](https://github.com/Masonotarianni) as the active source-code contributor and maintainer. For the current single-maintainer setup, the intended roles are:
 
-- **Authors:** [Masonotarianni](https://github.com/Masonotarianni) — known source-code contributor and maintainer.
-- **Reviewers:** [Masonotarianni](https://github.com/Masonotarianni) — responsible for reviewing changes proposed by contributors who do not have direct commit privileges.
-- **Approvers:** [Masonota](https://github.com/Masonota) — GitHub account that owns the repository and is designated to approve release-signing requests.
+- **Authors:** Masonotarianni — source-code changes and release preparation.
+- **Reviewers:** Masonotarianni — review of contributions from people who do not have direct commit privileges.
+- **Approvers:** Masonotarianni — manual approval of each release-signing request.
 
-These role assignments describe the intended project process. All listed team members must have multi-factor authentication enabled for GitHub and SignPath before signing is activated. Each release-signing request will require manual approval.
+This is a single-maintainer arrangement; any additional team member who receives one of these roles must be added to this policy first. Every listed team member must have multi-factor authentication enabled for GitHub and SignPath before signing is activated. Each release-signing request will require manual approval.
 
 ## Build origin and release controls
 
@@ -39,7 +39,7 @@ This statement describes the application source currently reviewed. It does not 
 
 ## Installation, system changes and removal
 
-- **Windows:** the installer includes the Microsoft Edge WebView2 offline installer. If a compatible WebView2 Runtime is not already available, the installer may install it. WebView2 is a Microsoft runtime that can also be used by other applications; removing TOM-BOLA does not necessarily remove WebView2.
+- **Windows:** the installer includes the Microsoft Edge WebView2 offline installer. If a compatible WebView2 Runtime is not already available, the installer may install it. The WebView2 setup is configured to display its own installation interface rather than run silently. WebView2 is a Microsoft runtime that can also be used by other applications; removing TOM-BOLA does not necessarily remove WebView2.
 - **Windows removal:** uninstall TOM-BOLA from Windows Settings → Apps → Installed apps (or the equivalent Apps & Features page).
 - **macOS:** install by dragging TOM-BOLA to Applications. To remove it, quit the application and move TOM-BOLA from Applications to the Trash.
 
