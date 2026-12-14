@@ -1,0 +1,10 @@
+[licenses]
+allow-osi-fsf-free = "osi-only"
+default = "deny"
+unlicensed = "deny"
+confidence-threshold = 0.8
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
