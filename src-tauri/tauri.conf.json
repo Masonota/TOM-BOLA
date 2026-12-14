@@ -33,7 +33,8 @@
     ],
     "windows": {
       "webviewInstallMode": {
-        "type": "offlineInstaller"
+        "type": "offlineInstaller",
+        "silent": false
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
