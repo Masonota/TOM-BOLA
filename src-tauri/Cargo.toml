@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "TOM-BOLA desktop app"
 authors = ["TOM-BOLA"]
 edition = "2021"
+license = "GPL-3.0-only"
 
 [lib]
 name = "tom_bola_lib"
