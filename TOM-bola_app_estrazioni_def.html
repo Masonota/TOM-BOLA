@@ -103,7 +103,7 @@ header{flex:0 0 auto}.art-rail{flex:0 0 46px;height:46px}
 .board-main{flex:1 1 auto;min-height:180px;width:100%;max-width:1900px;margin:0 auto;padding:7px 12px;display:flex;box-sizing:border-box}
 .board-panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:9px 11px;overflow:hidden}
 .boardhead{flex:0 0 auto;margin:0 0 5px;font-size:clamp(13px,1.3vw,19px)}
-.grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(3px,.5vw,7px)}
+.grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(3px,.5vw,7px)}
 .number-col{min-height:0;display:grid;grid-template-rows:18px repeat(11,minmax(0,1fr));gap:clamp(2px,.3vh,4px)}
 .range{font-size:clamp(9px,.85vw,12px);padding:2px 0;white-space:nowrap}
 .cell{aspect-ratio:auto;height:100%;min-height:0;border-radius:5px;font-size:clamp(12px,min(2vw,2.4vh),25px);line-height:1}
@@ -136,11 +136,6 @@ header .brand-stack{transform:none}
  header .brand{font-size:clamp(34px,3.3vw,42px)}
  header .sub{font-size:9px;margin-top:1px}
 }
-
-/* Fix robusto: le nove colonne devono occupare tutta l'altezza del tabellone. */
-.board-panel>.grid{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;align-content:stretch!important;flex:1 1 0!important;height:100%!important;min-height:0!important}
-.board-panel>.grid>.number-col{display:grid!important;height:100%!important;min-height:0!important;align-self:stretch!important;grid-template-rows:18px repeat(11,minmax(0,1fr))!important}
-.board-panel>.grid>.number-col>.cell{height:auto!important;min-height:0!important}
 </style></head><body>
 <header>
   <div class="brand-lockup">
@@ -182,228 +177,457 @@ header .brand-stack{transform:none}
  });
 
  const stories = {
+  1: {
+    text: "La prima missione di TOM partì da Lampedusa l’11 novembre 2024.",
+    source: "ARCI · TUTTI GLI OCCHI SUL MEDITERRANEO, 11 NOVEMBRE 2024",
+    url: "https://www.arci.it/tutti-gli-occhi-sul-mediterraneo/"
+  },
   2: {
-    text: "Nel primo intervento della ResQ People tra il 14 e il 16 dicembre 2024 furono soccorse 63 persone: tra loro c’erano due persone minorenni.",
-    source: "RESQ · BILANCIO 2024",
-    url: "https://resq.it/wp-content/uploads/2025/10/1935-Bilancio-XBRL-2024.0-DEF-FirmLS.pdf"
+    text: "Nel primo intervento della ResQ People, tra il 14 e il 16 dicembre 2024, furono soccorse 63 persone, tra cui 6 minori.",
+    source: "RESQ · 63 PERSONE SOCCORSE, DICEMBRE 2024",
+    url: "https://resq.it/soccorse-63-persone/"
   },
   3: {
-    text: "Le persone del Rescue Team di TOM.",
-    source: "TOM · RESCUE TEAM",
-    url: "https://tuttigliocchisulmediterraneo.org/"
+    text: "Il 2 luglio 2025, tra le 60 persone a bordo dell’imbarcazione assistita dalla Garganey VI c’erano tre donne incinte.",
+    source: "ARCI · EMERGENZA NEL MEDITERRANEO CENTRALE, 2 LUGLIO 2025",
+    url: "https://www.arci.it/tom-naufragio/"
   },
   4: {
-    text: "Tra dicembre 2024 e gennaio 2025 la ResQ People realizzò quattro interventi di ricerca e soccorso in mare in due missioni, soccorrendo complessivamente 143 persone.",
-    source: "RESQ · BILANCIO 2024",
-    url: "https://resq.it/wp-content/uploads/2025/10/1935-Bilancio-XBRL-2024.0-DEF-FirmLS.pdf"
+    text: "Tra l’11 dicembre 2024 e l’8 gennaio 2025 la ResQ People uscì in mare tre volte e soccorse complessivamente 143 persone in quattro interventi.",
+    source: "RESQ · LA RESQ PEOPLE AD AUGUSTA, 10 FEBBRAIO 2025",
+    url: "https://resq.it/la-resq-people-ad-augusta/"
   },
   5: {
-    text: "Le persone presenti a bordo durante la prima missione di TOM.",
-    source: "TOM · PRIMA MISSIONE, NOVEMBRE 2024",
-    url: "https://tuttigliocchisulmediterraneo.org/prima-missione-novembre-2024/"
+    text: "Il 12 agosto 2024 la Nadir trasferì a bordo cinque bambini, tra i 4 mesi e i 7 anni, da un’imbarcazione in difficoltà.",
+    source: "CIVILMRCC · AUGUST 2024",
+    url: "https://civilmrcc.eu/diary/august-2024/"
+  },
+  6: {
+    text: "Nel doppio soccorso della ResQ People del 6 gennaio 2025 furono tratte in salvo sei persone minorenni.",
+    source: "RESQ · SOCCORSE E TRATTE IN SALVO 47 PERSONE, 6 GENNAIO 2025",
+    url: "https://resq.it/soccorse-e-tratte-in-salvo-47-persone/"
+    },
+  7: {
+    text: "Il 7 agosto 2021 la ResQ People salpò dal porto di Burriana per la sua prima missione di ricerca e soccorso nel Mediterraneo centrale.",
+    source: "RESQ · MISSIONE 1",
+    url: "https://resq.it/missioni/missione-1/"
   },
   8: {
-    text: "Le persone dell’equipaggio della seconda missione di TOM.",
-    source: "TOM · SECONDA MISSIONE, FEBBRAIO 2025",
-    url: "https://tuttigliocchisulmediterraneo.org/seconda-missione-febbraio-2025/"
+    text: "La Nihayet Garganey VI ha un equipaggio di otto persone.",
+    source: "VITA · NOI, MARINAI SOCIALI, E I NOSTRI OCCHI SUL MEDITERRANEO",
+    url: "https://www.vita.it/storie-e-persone/noi-marinai-sociali-e-i-nostri-occhi-sul-mediterraneo/"
   },
   9: {
-    text: "Le persone dell’equipaggio di Garganey, la barca di TOM.",
-    source: "TOM · LA BARCA",
-    url: "https://tuttigliocchisulmediterraneo.org/"
+    text: "Nove persone componevano l’equipaggio della Garganey nella quarta missione di monitoraggio di TOM, raccontata da Erasmo Palazzotto nell’aprile 2025.",
+    source: "IL FATTO QUOTIDIANO · 48 ORE NEL MEDITERRANEO IN MISSIONE PER TOM, 19 APRILE 2025",
+    url: "https://www.ilfattoquotidiano.it/2025/04/19/nave-tom-diario-bordo-migranti-mediterraneo-palazzotto/7957149/"
   },
   10: {
-    text: "TOM prevede circa dieci giorni al mese di presenza in mare, dedicati all’osservazione, alla documentazione e alla segnalazione delle emergenze.",
-    source: "TOM · ORGANIZZAZIONE DELLE MISSIONI",
-    url: "https://tuttigliocchisulmediterraneo.org/"
+    text: "Il progetto TOM prevede circa dieci giorni al mese di presenza in mare per il monitoraggio civile del Mediterraneo.",
+    source: "INTOSCANA · NEL CUORE DEL MEDITERRANEO PER SALVARE CHI FUGGE, 18 AGOSTO 2025",
+    url: "https://www.intoscana.it/it/nel-cuore-del-mediterraneo-per-salvare-chi-fugge-margherita-cioppi-soccorritrice-di-tom-ci-racconta-la-vita-in-mare/"
   },
   11: {
-    text: "L’11 agosto 2026 la Ocean Viking soccorse 15 persone nell’area di ricerca e soccorso maltese. Tra loro c’era una persona minorenne senza adulti accompagnatori.",
+    text: "L’11 agosto 2026 la Ocean Viking soccorse 15 persone nella regione SAR maltese, tra cui un minore non accompagnato.",
     source: "SOS MEDITERRANEE · AGOSTO 2026",
     url: "https://sosmediterranee.it/2026/08/27/missione-ocean-viking-70-persone-salvate-tra-cui-10-minori/"
   },
   12: {
-    text: "Tra le 60 persone soccorse dalla Ocean Viking il 5 ottobre 2026 c’erano anche 12 persone minorenni.",
+    text: "Nel soccorso di 60 persone effettuato dalla Ocean Viking il 5 ottobre 2026 c’erano anche 12 bambini.",
     source: "SOS MEDITERRANEE · OTTOBRE 2026",
     url: "https://sosmediterranee.it/2026/10/07/missione-ocean-viking-101-persone-soccorse-in-due-operazioni/"
   },
   13: {
-    text: "Tredici missioni di TOM: una presenza civile per osservare e documentare ciò che accade nel Mediterraneo centrale.",
-    source: "TOM · DATI DEL PROGETTO",
-    url: "https://tuttigliocchisulmediterraneo.org/"
+    text: "Nel dicembre 2026 TOM era già tornato dalla sua quindicesima missione: il progetto aveva quindi superato le tredici missioni.",
+    source: "FANPAGE · TOM È TORNATA DALLA QUINDICESIMA MISSIONE, DICEMBRE 2026",
+    url: "https://www.fanpage.it/magnetica/palazzotto-tom-ci-chiedono-di-avvisare-chi-ci-spara-cosi-litalia-sostiene-gli-aguzzini-libici/"
   },
   14: {
-    text: "Nel 2014 la Corte europea dei diritti dell’uomo si pronunciò sul caso Sharifi e altri c. Italia e Grecia, relativo ai respingimenti informali nei porti dell’Adriatico.",
-    source: "CEDU · SHARIFI (2014)",
-    url: "https://tuttigliocchisulmediterraneo.org/giurisprudenza-della-corte-europea-dei-diritti-delluomo/#:~:text=Sharifi%20e%20altri%20c.%20Italia%20e%20Grecia%20(2014)"
+    text: "Nel 2025 la Life Support di EMERGENCY effettuò 14 interventi di soccorso in 10 missioni, portando in salvo 783 persone.",
+    source: "EMERGENCY · CONTRO CORRENTE, TRE ANNI DI SOCCORSI IN MARE DELLA LIFE SUPPORT",
+    url: "https://www.emergency.it/comunicati-stampa/contro-corrente-tre-anni-di-soccorsi-in-mare-della-life-support/"
   },
   15: {
-    text: "Il primo intervento della Ocean Viking nell’agosto 2026 mise in salvo 15 persone, tra cui una persona minorenne senza adulti accompagnatori.",
+    text: "Il primo degli interventi della Ocean Viking dell’agosto 2026 mise in salvo 15 persone, tra cui un minore non accompagnato.",
     source: "SOS MEDITERRANEE · AGOSTO 2026",
     url: "https://sosmediterranee.it/2026/08/27/missione-ocean-viking-70-persone-salvate-tra-cui-10-minori/"
   },
   16: {
-    text: "Nel secondo soccorso del 5 ottobre 2026, 16 delle 41 persone salvate dalla Ocean Viking erano minorenni senza adulti accompagnatori.",
+    text: "Nel secondo soccorso del 5 ottobre 2026, 16 delle 41 persone salvate dalla Ocean Viking erano minori non accompagnati.",
     source: "SOS MEDITERRANEE · OTTOBRE 2026",
     url: "https://sosmediterranee.it/2026/10/07/missione-ocean-viking-101-persone-soccorse-in-due-operazioni/"
   },
   17: {
-    text: "La barca utilizzata da TOM per le missioni nel Mediterraneo è lunga 17 metri.",
-    source: "TOM · LA BARCA",
-    url: "https://tuttigliocchisulmediterraneo.org/"
+    text: "17 metri: la lunghezza della Nihayet Garganey VI, la barca a vela impiegata nelle missioni di TOM.",
+    source: "VITA · NOI, MARINAI SOCIALI, E I NOSTRI OCCHI SUL MEDITERRANEO",
+    url: "https://www.vita.it/storie-e-persone/noi-marinai-sociali-e-i-nostri-occhi-sul-mediterraneo/"
   },
   18: {
-    text: "Nel secondo soccorso del 5 ottobre 2026, a bordo dell’imbarcazione c’erano 18 uomini, 7 donne e 16 persone minorenni senza adulti accompagnatori.",
+    text: "Nel secondo soccorso del 5 ottobre 2026, a bordo dell’imbarcazione c’erano 18 uomini, 7 donne e 16 minori non accompagnati.",
     source: "SOS MEDITERRANEE · OTTOBRE 2026",
     url: "https://sosmediterranee.it/2026/10/07/missione-ocean-viking-101-persone-soccorse-in-due-operazioni/"
+  },
+  19: {
+    text: "Tra gennaio 2016 e dicembre 2025, almeno 19.655 persone sono morte o risultano disperse lungo la rotta del Mediterraneo centrale.",
+    source: "SOS MEDITERRANEE · RAPPORTO SUI 10 ANNI DI SOCCORSO IN MARE, 17 NOVEMBRE 2026",
+    url: "https://sosmediterranee.it/2026/11/17/nella-tempesta-10-anni-report/"
+  },
+  20: {
+    text: "Dopo il soccorso di 289 persone in quattro operazioni il 30 agosto 2024, la Sea-Watch 5 fu trattenuta dalle autorità italiane per 20 giorni.",
+    source: "SEA-WATCH · RESCUE SHIP SEA-WATCH 5 DETAINED, 4 SETTEMBRE 2024",
+    url: "https://sea-watch.org/en/sea-watch-5-rescue-ship-detained/"
   },
   21: {
-    text: "21 persone soccorse dalla ResQ People nella prima delle due operazioni del 6 gennaio 2025.",
-    source: "RESQ · 6 GENNAIO 2025",
-    url: "https://resq.it/"
+    text: "21 persone furono soccorse dalla ResQ People nella prima delle due operazioni del 6 gennaio 2025.",
+    source: "RESQ · SOCCORSE E TRATTE IN SALVO 47 PERSONE, 6 GENNAIO 2025",
+    url: "https://resq.it/soccorse-e-tratte-in-salvo-47-persone/"
   },
   22: {
-    text: "Il 22 agosto 2026 parte da Lampedusa la prima missione congiunta di TOM e ResQ.",
-    source: "TOM + RESQ · 22 AGOSTO 2026",
+    text: "Il 22 agosto 2026 la Nihayet Garganey VI, barca di TOM, partì da Lampedusa per la prima missione congiunta con ResQ.",
+    source: "RESQ · PRIMA MISSIONE CONGIUNTA TOM–RESQ, 2 SETTEMBRE 2026",
     url: "https://resq.it/28-persone-soccorse-nel-mediterraneo-centrale-conclusa-la-prima-missione-congiunta-di-resq-e-tom-tutti-gli-occhi-sul-mediterraneo/"
+  },
+  23: {
+    text: "Il 17 settembre 2026 la Ocean Viking soccorse 23 persone da un gommone in difficoltà nella zona SAR libica.",
+    source: "SOS MEDITERRANEE · 23 PERSONE SOCCORSE, 22 SETTEMBRE 2026",
+    url: "https://sosmediterranee.it/2026/09/22/23-persone-soccorse-dalla-ocean-viking-in-zona-sar-libica/"
   },
   24: {
-    text: "L’OHCHR documenta le violazioni dei diritti umani in Libia sulla base di indagini svolte tra il 2024 e il 2025.",
-    source: "OHCHR · INDAGINI 2024",
-    url: "https://tuttigliocchisulmediterraneo.org/rapporti-dellufficio-dellalto-commissario-delle-nazioni-unite-per-i-diritti-umani-ohchr/#:~:text=tra%20il-,2024,-e%20il%202025"
+    text: "Il 4 settembre 2023 la Louise Michel soccorse 24 persone da un’imbarcazione di legno non idonea alla navigazione.",
+    source: "CIVILMRCC · SEPTEMBER 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
   },
   25: {
-    text: "Il rapporto dell’OHCHR ricostruisce le violazioni dei diritti umani in Libia attraverso indagini svolte tra il 2024 e il 2025.",
-    source: "OHCHR · INDAGINI 2025",
-    url: "https://tuttigliocchisulmediterraneo.org/rapporti-dellufficio-dellalto-commissario-delle-nazioni-unite-per-i-diritti-umani-ohchr/#:~:text=il%202024%20e%20il-,2025"
+    text: "Il 13 marzo 2024 la Ocean Viking soccorse 25 persone stremate dopo una settimana in mare. Due uomini erano incoscienti e molte persone soffrivano di ipotermia e disidratazione.",
+    source: "SOS MEDITERRANEE · MARZO 2024",
+    url: "https://sosmediterranee.it/2024/03/21/rapporto-di-missione-missione-33-1-25-persone-salve-per-miracolo-e-molte-altre-soccorse-dalla-ocean-viking-le-autorita-assegnano-ancona-come-pos-distante-4-giorni-di-navigazione/"
   },
   26: {
-    text: "26 persone soccorse dalla ResQ People nella seconda operazione del 6 gennaio 2025.",
-    source: "RESQ · 6 GENNAIO 2025",
-    url: "https://resq.it/"
+    text: "26 persone furono soccorse dalla ResQ People nella seconda operazione del 6 gennaio 2025.",
+    source: "RESQ · SOCCORSE E TRATTE IN SALVO 47 PERSONE, 6 GENNAIO 2025",
+    url: "https://resq.it/soccorse-e-tratte-in-salvo-47-persone/"
   },
   27: {
-    text: "La Convenzione internazionale sulla ricerca e il soccorso marittimo (SAR) fu adottata ad Amburgo il 27 aprile 1979.",
-    source: "SAR · ADOZIONE 1979",
-    url: "https://tuttigliocchisulmediterraneo.org/sar-convenzione-internazionale-sulla-ricerca-e-il-soccorso-marittimo/#:~:text=adottata%20ad%20Amburgo%20il%2027%20aprile%201979"
-  },
+    text: "Il 27 aprile 1979 viene adottata ad Amburgo la Convenzione SAR, che organizza la cooperazione internazionale nei soccorsi in mare.",
+    source: "TOM · CONVENZIONE SAR, ADOZIONE",
+    url: "https://tuttigliocchisulmediterraneo.org/sar-convenzione-internazionale-sulla-ricerca-e-il-soccorso-marittimo/#tom-sar-adozione-entrata-in-vigore"
+    },
   28: {
-    text: "Durante il primo intervento della missione congiunta di TOM e ResQ, nell’agosto 2026, furono soccorse 28 persone. Più della metà non aveva ancora compiuto 18 anni.",
-    source: "TOM + RESQ · PRIMA MISSIONE CONGIUNTA",
+    text: "28 persone furono soccorse e portate in salvo a Lampedusa durante la prima missione congiunta TOM–ResQ: l’intervento fu effettuato dalla Garganey VI di TOM, con due membri di ResQ a bordo come ospiti.",
+    source: "RESQ · PRIMA MISSIONE CONGIUNTA TOM–RESQ, 2 SETTEMBRE 2026",
     url: "https://resq.it/28-persone-soccorse-nel-mediterraneo-centrale-conclusa-la-prima-missione-congiunta-di-resq-e-tom-tutti-gli-occhi-sul-mediterraneo/"
   },
+  29: {
+    text: "Nel 2025 le persone soccorse dalla Ocean Viking provenivano da 29 diverse provenienze, secondo le testimonianze raccolte a bordo.",
+    source: "SOS MEDITERRANEE · GIORNATA INTERNAZIONALE DEL MIGRANTE, 18 DICEMBRE 2025",
+    url: "https://sosmediterranee.it/2025/12/18/giornata-internazionale-del-migrante-in-fuga-da-paesi-insicuri-e-violenti-in-cerca-di-futuro/"
+  },
+  30: {
+    text: "Il 6 novembre 2024 la Nadir accompagnò verso Lampedusa un gommone con 30 persone, fino al trasferimento alla Guardia di Finanza.",
+    source: "CIVILMRCC · NOVEMBER 2024",
+    url: "https://civilmrcc.eu/diary/november-2024-2/"
+  },
+  31: {
+    text: "Il 4 settembre 2023 Geo Barents soccorse 31 persone in zona SAR libica dopo una segnalazione di Alarm Phone.",
+    source: "CIVILMRCC · SEPTEMBER 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  32: {
+    text: "In cinque anni di missioni in mare, i team di SOS MEDITERRANEE avevano salvato 32.597 persone nel corso di 279 operazioni di soccorso e trasbordo.",
+    source: "SOS MEDITERRANEE · 32MILA SOS DAL MEDITERRANEO, 8 MARZO 2021",
+    url: "https://sosmediterranee.it/2021/03/08/evento-live-32mila-sos-dal-mediterraneo/"
+  },
   33: {
-    text: "L’articolo 33 della Convenzione di Ginevra stabilisce il principio di non-refoulement e vieta il respingimento verso territori nei quali la vita o la libertà di una persona sarebbero minacciate.",
-    source: "CONVENZIONE DI GINEVRA · ART. 33",
-    url: "https://tuttigliocchisulmediterraneo.org/convenzione-di-ginevra-sullo-status-dei-rifugiati/#:~:text=L%E2%80%99articolo%2033%20%E2%80%93%20Divieto%20di%20respingimento"
+    text: "Nel 2024 la Ocean Viking effettuò 33 operazioni di salvataggio e tre interventi di stabilizzazione.",
+    source: "SOS MEDITERRANEE · REPORT DELLE ATTIVITÀ 2024",
+    url: "https://sosmediterranee.it/2025/07/16/sos-mediterranee-italia-pubblicato-il-report-2024/"
+  },
+  34: {
+    text: "Il 29 aprile 2023, dopo l’avvistamento di Seabird 2, la Life Support soccorse 34 persone da un’imbarcazione in difficoltà.",
+    source: "CIVILMRCC · APRILE 2023",
+    url: "https://civilmrcc.eu/diary/april-2023/"
   },
   35: {
-    text: "Lampedusa si trova a circa 35°30′ di latitudine nord.",
-    source: "TOM · LAMPEDUSA",
-    url: "https://tuttigliocchisulmediterraneo.org/"
+    text: "Lampedusa si trova intorno al 35,5° parallelo nord.",
+    source: "ENEA · STAZIONE PER LE OSSERVAZIONI CLIMATICHE DI LAMPEDUSA",
+    url: "https://www.lampedusa.enea.it/"
+  },
+  36: {
+    text: "Nel 2024 la Ocean Viking effettuò 36 operazioni complessive: 33 di salvataggio e 3 di stabilizzazione.",
+    source: "SOS MEDITERRANEE · REPORT DELLE ATTIVITÀ 2024",
+    url: "https://sosmediterranee.it/2025/07/16/sos-mediterranee-italia-pubblicato-il-report-2024/"
+  },
+  37: {
+    text: "Il 2 novembre 2025 Mediterranea soccorse 37 persone da un’imbarcazione sovraffollata in vetroresina, in pericolo al largo della Libia.",
+    source: "MEDITERRANEA · 65 PERSONE SOCCORSE AL LARGO DELLA LIBIA, 2 NOVEMBRE 2025",
+    url: "https://mediterranearescue.org/it/news/mediterranea-soccorre-65-persone-al-largo-della-libia"
+  },
+  38: {
+    text: "Il 27 aprile 2023, la nave Astral soccorse 38 persone in difficoltà fuggite dalla Tunisia.",
+    source: "CIVILMRCC · APRILE 2023",
+    url: "https://civilmrcc.eu/diary/april-2023/"
+  },
+  39: {
+    text: "Il 10 settembre 2023, Nadir e Sea Punk 1 intervennero per assistere 39 persone in condizioni mediche precarie.",
+    source: "CIVILMRCC · SEPTEMBER 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  40: {
+    text: "I sopravvissuti riferirono che altre 40 persone risultavano disperse dopo un naufragio a cui avevano assistito.",
+    source: "CIVILMRCC · SEPTEMBER 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
   },
   41: {
-    text: "Il 5 ottobre 2026 la Ocean Viking soccorse 41 persone nell’area di ricerca e soccorso maltese, tra cui 16 persone minorenni senza adulti accompagnatori.",
+    text: "Il 5 ottobre 2026 la Ocean Viking soccorse 41 persone nella zona SAR maltese, tra cui 16 minori non accompagnati.",
     source: "SOS MEDITERRANEE · OTTOBRE 2026",
     url: "https://sosmediterranee.it/2026/10/07/missione-ocean-viking-101-persone-soccorse-in-due-operazioni/"
   },
+  42: {
+    text: "Il 26 novembre 2026 la Ocean Viking soccorse 42 persone da un secondo gommone in difficoltà.",
+    source: "SOS MEDITERRANEE · DUE SOCCORSI PER LA NAVE OCEAN VIKING, 27 NOVEMBRE 2026",
+    url: "https://sosmediterranee.it/2026/11/27/due-soccorsi-per-la-nave-ocean-viking-119-persone-a-bordo/"
+  },
+  43: {
+    text: "Dal 2016 al 2025 le squadre di SOS MEDITERRANEE hanno salvato 43.540 persone in oltre 450 operazioni nel Mediterraneo centrale.",
+    source: "SOS MEDITERRANEE · RAPPORTO SUI 10 ANNI DI SOCCORSO IN MARE, 17 NOVEMBRE 2026",
+    url: "https://sosmediterranee.it/2026/11/17/nella-tempesta-10-anni-report/"
+  },
+  44: {
+    text: "Il 17 gennaio 2026 un mercantile aveva soccorso 44 persone, poi trasferite sulla Ocean Viking per ricevere assistenza.",
+    source: "SOS MEDITERRANEE · GENNAIO 2026",
+    url: "https://sosmediterranee.it/2026/01/20/90-persone-salvate-dal-team-della-ocean-viking/"
+  },
+  45: {
+    text: "Il 6 luglio 2025 la Garganey VI assistette a un respingimento forzato verso la Libia in zona SAR maltese, a circa 45 miglia da Lampedusa.",
+    source: "ARCI · RESPINGIMENTO ILLEGALE ASSISTITO DALLA BARCA DEL PROGETTO TOM, 6 LUGLIO 2025",
+    url: "https://www.arci.it/respingimento-illegale/"
+  },
+  46: {
+    text: "Il 17 gennaio 2026 la Ocean Viking soccorse 46 persone da un gommone sovraffollato e in grave pericolo.",
+    source: "SOS MEDITERRANEE · GENNAIO 2026",
+    url: "https://sosmediterranee.it/2026/01/20/90-persone-salvate-dal-team-della-ocean-viking/"
+  },
+  47: {
+    text: "Il 21 aprile 2026, Nadir soccorse 47 persone da un gommone vicino alla piattaforma petrolifera Didon.",
+    source: "CIVILMRCC · APRILE 2026",
+    url: "https://civilmrcc.eu/diary/april-2026/"
+  },
+  48: {
+    text: "Il 17 giugno 2024, Mare*Go, SeaBird 1 e Alarm Phone coordinarono l’assistenza a un gommone con 48 persone, poi sbarcate a Lampedusa.",
+    source: "CIVILMRCC · GIUGNO 2024",
+    url: "https://civilmrcc.eu/diary/june-2024/"
+  },
   49: {
-    text: "Le persone soccorse durante la prima missione di TOM, nel novembre 2024.",
-    source: "TOM · PRIMA MISSIONE, NOVEMBRE 2024",
-    url: "https://tuttigliocchisulmediterraneo.org/prima-missione-novembre-2024/"
+    text: "Il 12 novembre 2024 la Life Support soccorse 49 persone in acque internazionali nella zona SAR maltese.",
+    source: "EMERGENCY · MISSIONE 26, NOVEMBRE 2024",
+    url: "https://www.emergency.it/progetti/nave-life-support/"
   },
   50: {
-    text: "La Convenzione europea dei diritti dell’uomo fu firmata a Roma il 4 novembre 1950.",
-    source: "CEDU · FIRMA 1950",
-    url: "https://tuttigliocchisulmediterraneo.org/convenzione-europea-dei-diritti-delluomo-cedu/#:~:text=firmata%20a%20Roma%20il%204%20novembre%201950"
+    text: "Il 23 febbraio 2026 la Ocean Viking soccorse altre 50 persone dopo aver ricevuto una segnalazione del velivolo Albatross UNO.",
+    source: "SOS MEDITERRANEE · LA OCEAN VIKING SOCCORRE 147 PERSONE IN DUE OPERAZIONI, 24 FEBBRAIO 2026",
+    url: "https://sosmediterranee.it/2026/02/24/la-ocean-viking-soccorre-147-persone-in-due-diverse-operazioni/"
   },
   51: {
-    text: "La Convenzione di Ginevra sullo status dei rifugiati fu adottata il 28 luglio 1951.",
-    source: "CONVENZIONE DI GINEVRA · ADOZIONE 1951",
-    url: "https://tuttigliocchisulmediterraneo.org/convenzione-di-ginevra-sullo-status-dei-rifugiati/#:~:text=adottata%20a%20Ginevra%20il%2028%20luglio%201951"
+    text: "Tra luglio e settembre 2024 gli aerei Seabird di Sea-Watch effettuarono 51 operazioni di monitoraggio nel Mediterraneo.",
+    source: "SEA-WATCH · QUARTERLY FACTSHEET, LUGLIO–SETTEMBRE 2024",
+    url: "https://sea-watch.org/en/report/quarterly-factsheet-july-september-2024/"
+  },
+  52: {
+    text: "Il 25 luglio 2022, Geo Barents soccorse 52 persone da un’imbarcazione di legno.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/diary/july-2022/"
   },
   53: {
-    text: "Le persone soccorse da Nadir durante la nona missione di TOM.",
-    source: "TOM · NONA MISSIONE, APRILE 2026",
-    url: "https://tuttigliocchisulmediterraneo.org/nona-missione-aprile-2026/"
+    text: "Il 13 aprile 2026, dopo una segnalazione di Seabird 1, Nadir soccorse 53 persone e le portò a Lampedusa.",
+    source: "CIVILMRCC · APRIL 2026",
+    url: "https://civilmrcc.eu/diary/april-2026/"
   },
-  56: {
-    text: "Garganey è una Grand Soleil 56, lunga circa 56 piedi, cioè 17 metri.",
-    source: "TOM · LA BARCA",
-    url: "https://tuttigliocchisulmediterraneo.org/"
+  54: {
+    text: "Il 2 settembre 2026, Louise Michel soccorse 54 persone vicino alla piattaforma Vali; tra loro c’erano tre bambini.",
+    source: "CIVILMRCC · SETTEMBRE 2026",
+    url: "https://civilmrcc.eu/diary/september-2026/"
   },
-  67: {
-    text: "Le miglia percorse da Garganey in otto ore durante la seconda missione di TOM.",
-    source: "TOM · SECONDA MISSIONE, FEBBRAIO 2025",
-    url: "https://tuttigliocchisulmediterraneo.org/seconda-missione-febbraio-2025/"
-  },
-  69: {
-    text: "Le persone incontrate da Garganey durante la prima segnalazione della sesta missione di TOM.",
-    source: "TOM · SESTA MISSIONE, LUGLIO 2025",
-    url: "https://tuttigliocchisulmediterraneo.org/sesta-missione-luglio-2025/"
-  },
-  70: {
-    text: "Nell’agosto 2026 la Ocean Viking soccorse 70 persone in due interventi, tra cui 10 persone minorenni.",
+  55: {
+    text: "Il 17 agosto 2026 la Ocean Viking soccorse 55 persone da un gommone in difficoltà: erano in mare da tre giorni.",
     source: "SOS MEDITERRANEE · AGOSTO 2026",
     url: "https://sosmediterranee.it/2026/08/27/missione-ocean-viking-70-persone-salvate-tra-cui-10-minori/"
   },
+  56: {
+    text: "56 piedi: la lunghezza approssimativa della Nihayet Garganey VI, pari a circa 17 metri.",
+    source: "VITA · NOI, MARINAI SOCIALI, E I NOSTRI OCCHI SUL MEDITERRANEO",
+    url: "https://www.vita.it/storie-e-persone/noi-marinai-sociali-e-i-nostri-occhi-sul-mediterraneo/"
+  },
+  57: {
+    text: "Il 15 agosto 2024, Geo Barents soccorse 57 persone da un gommone sovraffollato in acque internazionali, dopo una segnalazione di Alarm Phone.",
+    source: "CIVILMRCC · AGOSTO 2024",
+    url: "https://civilmrcc.eu/diary/august-2024/"
+  },
+  58: {
+    text: "Il 29 settembre 2023, Louise Michel soccorse 58 persone che avevano chiesto aiuto ad Alarm Phone. La sorte di altre 50 persone respinte verso la Libia rimase sconosciuta.",
+    source: "CIVILMRCC · SETTEMBRE 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  59: {
+    text: "Nella notte tra il 17 e il 18 febbraio 2025 la Garganey VI individuò un barchino con 59 persone a bordo, in mare aperto e senza carburante.",
+    source: "VITA · NOI, MARINAI SOCIALI, E I NOSTRI OCCHI SUL MEDITERRANEO, 24 FEBBRAIO 2025",
+    url: "https://www.vita.it/storie-e-persone/noi-marinai-sociali-e-i-nostri-occhi-sul-mediterraneo/"
+  },
+  60: {
+    text: "Il 5 ottobre 2026 la Ocean Viking soccorse 60 persone nella zona SAR libica, dopo un allarme di Alarm Phone e un Mayday Relay.",
+    source: "SOS MEDITERRANEE · OTTOBRE 2026",
+    url: "https://sosmediterranee.it/2026/10/07/missione-ocean-viking-101-persone-soccorse-in-due-operazioni/"
+  },
+  61: {
+    text: "Tra luglio e dicembre 2025 Sea-Watch effettuò 61 operazioni di monitoraggio aereo con i velivoli Seabird.",
+    source: "SEA-WATCH · FACTSHEET LUGLIO–DICEMBRE 2025",
+    url: "https://sea-watch.org/en/report/factsheet-july-december-2025/"
+  },
+  62: {
+    text: "Il 16 giugno 2024 la Nadir individuò un’imbarcazione di legno sovraffollata con 62 persone, tutte portate in salvo a Lampedusa.",
+    source: "CIVILMRCC · JUNE 2024",
+    url: "https://civilmrcc.eu/diary/june-2024/"
+  },
+  63: {
+    text: "Il 3 luglio 2022, dopo una segnalazione di Alarm Phone, Ocean Viking soccorse 63 persone da un’imbarcazione di legno.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/diary/july-2022/"
+  },
+  64: {
+    text: "Il 5 marzo 2026, Ocean Viking soccorse altre 64 persone dopo un primo intervento; le 100 persone salvate furono poi sbarcate ad Ancona.",
+    source: "CIVILMRCC · MARZO 2026",
+    url: "https://civilmrcc.eu/diary/march-2026/"
+  },
+  65: {
+    text: "Il 2 novembre 2025 Mediterranea soccorse 65 persone in due interventi: 37 su una barca in vetroresina e 28 su un gommone.",
+    source: "MEDITERRANEA · 65 PERSONE SOCCORSE AL LARGO DELLA LIBIA, 2 NOVEMBRE 2025",
+    url: "https://mediterranearescue.org/it/news/mediterranea-soccorre-65-persone-al-largo-della-libia"
+  },
+  66: {
+    text: "Nel luglio 2022 Alarm Phone raccolse notizia di 66 persone morte lungo la rotta dalla Tunisia verso Lampedusa.",
+    source: "CIVILMRCC · JULY 2022",
+    url: "https://civilmrcc.eu/diary/july-2022/"
+  },
+  67: {
+    text: "Il 24 agosto 2024 la Mare Jonio soccorse 67 persone in acque internazionali, con il supporto di Colibrì e in coordinamento con la Guardia Costiera italiana.",
+    source: "CIVILMRCC · AUGUST 2024",
+    url: "https://civilmrcc.eu/diary/august-2024/"
+  },
+  68: {
+    text: "Il 10 settembre 2023, Ocean Viking soccorse 68 persone partite da Zuwara. Fu assegnato il porto di Ancona, a quattro giorni di navigazione.",
+    source: "CIVILMRCC · SETTEMBRE 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  69: {
+    text: "Nella missione TOM svolta tra il 27 giugno e l’8 luglio 2025, l’equipaggio mise in sicurezza 69 persone dopo una segnalazione radio di un pescatore.",
+    source: "INTOSCANA · NEL CUORE DEL MEDITERRANEO PER SALVARE CHI FUGGE, 18 AGOSTO 2025",
+    url: "https://www.intoscana.it/it/nel-cuore-del-mediterraneo-per-salvare-chi-fugge-margherita-cioppi-soccorritrice-di-tom-ci-racconta-la-vita-in-mare/"
+  },
+  70: {
+    text: "Nell’agosto 2026 la Ocean Viking soccorse 70 persone in due interventi, compresi 10 minori.",
+    source: "SOS MEDITERRANEE · AGOSTO 2026",
+    url: "https://sosmediterranee.it/2026/08/27/missione-ocean-viking-70-persone-salvate-tra-cui-10-minori/"
+  },
+  71: {
+    text: "L’8 aprile 2026, Life Support soccorse 71 persone da un gommone sovraffollato. Il porto assegnato fu La Spezia, a quattro giorni di navigazione.",
+    source: "CIVILMRCC · APRILE 2026",
+    url: "https://civilmrcc.eu/diary/april-2026/"
+  },
+  72: {
+    text: "Nella missione 25, conclusa il 4 novembre 2024, la Life Support soccorse 72 persone in due operazioni.",
+    source: "EMERGENCY · MISSIONE 25, OTTOBRE–NOVEMBRE 2024",
+    url: "https://www.emergency.it/progetti/nave-life-support/"
+    },
   73: {
-    text: "La missione 19 di Mediterranea Saving Humans si concluse con 73 persone soccorse. Il totale delle persone soccorse dall’organizzazione salì così a 1.290.",
-    source: "MEDITERRANEA · MISSIONE 19",
-    url: "https://mediterranearescue.org/media/pages/medreport/b0072627d5-1732210147/medreport-2024-10-ita-a2.pdf"
+    text: "Il 19 giugno 2025 la Ocean Viking soccorse 73 persone da un’imbarcazione in difficoltà nella zona SAR maltese.",
+    source: "SOS MEDITERRANEE · 73 PERSONE SOCCORSE, 20 GIUGNO 2025",
+    url: "https://sosmediterranee.it/2025/06/20/73-persone-soccorse-ancora-una-volta-assegnato-un-porto-lontano/"
   },
   74: {
-    text: "La Convenzione SOLAS, dedicata alla salvaguardia della vita umana in mare, fu adottata nel 1974 sotto l’egida dell’Organizzazione Marittima Internazionale.",
-    source: "SOLAS · ADOZIONE 1974",
-    url: "https://tuttigliocchisulmediterraneo.org/solas-convenzione-internazionale-per-la-salvaguardia-della-vita-umana-in-mare/#:~:text=adottata%20nel%201974"
+    text: "La Convenzione SOLAS, adottata nel 1974, stabilisce gli standard minimi internazionali per la sicurezza della navigazione.",
+    source: "TOM · CONVENZIONE SOLAS",
+    url: "https://tuttigliocchisulmediterraneo.org/solas-convenzione-internazionale-per-la-salvaguardia-della-vita-umana-in-mare/#tom-solas-adozione"
+    },
+  75: {
+    text: "Il 3 novembre 2023 la Ocean Viking soccorse 75 persone da una barca a vela partita da Smirne, dopo una settimana in mare senza acqua e cibo.",
+    source: "SOS MEDITERRANEE · MISSIONE 30.2, PRIMO SOCCORSO NELLO JONIO, 9 NOVEMBRE 2023",
+    url: "https://sosmediterranee.it/2023/11/09/rapporto-di-missione-missione-30-2-primo-salvataggio-nello-jonio-per-il-team-della-ocean-viking-75-persone-a-bordo-di-una-barca-a-vela-rischiavano-di-morire-di-fame-e-di-sete/"
   },
   76: {
-    text: "Nell’agosto 2023 la Life Support soccorse 76 persone. A bordo c’erano 24 persone minorenni, tra cui una bambina di appena sette mesi.",
+    text: "76 persone soccorse dalla Life Support nell’agosto 2023. A bordo c’erano 24 minori, tra cui una bambina di appena sette mesi.",
     source: "EMERGENCY · MISSIONE 10",
     url: "https://www.emergency.it/progetti/nave-life-support/"
   },
   77: {
-    text: "Il 26 novembre 2026 la Ocean Viking soccorse 77 persone nella prima di due operazioni.",
-    source: "SOS MEDITERRANEE · NOVEMBRE 2026",
+    text: "Il 26 novembre 2026 la Ocean Viking soccorse 77 persone nella prima di due operazioni di soccorso.",
+    source: "SOS MEDITERRANEE · DUE SOCCORSI PER LA NAVE OCEAN VIKING, 27 NOVEMBRE 2026",
     url: "https://sosmediterranee.it/2026/11/27/due-soccorsi-per-la-nave-ocean-viking-119-persone-a-bordo/"
   },
   78: {
-    text: "L’8 settembre 2026 la Ocean Viking concluse tre operazioni di soccorso nell’area di ricerca e soccorso maltese, salvando 78 persone.",
+    text: "L’8 settembre 2026 la Ocean Viking concluse tre operazioni di soccorso nella zona SAR maltese, salvando 78 persone.",
     source: "SOS MEDITERRANEE · SETTEMBRE 2026",
     url: "https://sosmediterranee.it/2026/09/09/78-persone-soccorse-in-tre-operazioni-nella-zona-sar-maltese/"
   },
   79: {
-    text: "La Convenzione SAR fu adottata ad Amburgo nel 1979 per organizzare un sistema internazionale coordinato di ricerca e soccorso in mare.",
-    source: "SAR · ADOZIONE 1979",
-    url: "https://tuttigliocchisulmediterraneo.org/sar-convenzione-internazionale-sulla-ricerca-e-il-soccorso-marittimo/#:~:text=adottata%20ad%20Amburgo%20il%2027%20aprile%201979"
-  },
+    text: "Il 29 novembre 2024 la Safira soccorse 79 persone in pericolo nel Mediterraneo centrale e le trasferì alla Guardia Costiera all’ingresso del porto di Lampedusa.",
+    source: "MEDITERRANEA BERLIN · MEDITERRANEAN 20, 29 NOVEMBRE 2024",
+    url: "https://mediterraneaberlin.org/en/missions/mediterraneo-20"
+    },
   80: {
-    text: "Il 17 settembre 2026 la Ocean Viking assistette all’intercettazione e al respingimento forzato verso la Libia di un’imbarcazione con circa 80 persone.",
-    source: "SOS MEDITERRANEE · SETTEMBRE 2026",
+    text: "Il 17 settembre 2026 la Ocean Viking assistette all’intercettazione e al respingimento forzato in Libia di un’imbarcazione con circa 80 persone.",
+    source: "SOS MEDITERRANEE · 23 PERSONE SOCCORSE DALLA OCEAN VIKING IN ZONA SAR LIBICA, 22 SETTEMBRE 2026",
     url: "https://sosmediterranee.it/2026/09/22/23-persone-soccorse-dalla-ocean-viking-in-zona-sar-libica/"
   },
+  81: {
+    text: "Nella notte tra il 26 e il 27 gennaio 2020 la Ocean Viking soccorse 81 persone da un’imbarcazione di plastica in acque internazionali, nella regione SAR maltese.",
+    source: "SOS MEDITERRANEE · LA TESTIMONIANZA DI PETER, O IL PREZZO DELLA LIBERTÀ, 6 NOVEMBRE 2020",
+    url: "https://sosmediterranee.it/2020/11/06/la-testimonianza-peter-o-il-prezzo-della-liberta/"
+  },
   82: {
-    text: "La Convenzione delle Nazioni Unite sul diritto del mare (UNCLOS) fu adottata a Montego Bay il 10 dicembre 1982.",
-    source: "UNCLOS · ADOZIONE 1982",
-    url: "https://tuttigliocchisulmediterraneo.org/unclos-convenzione-delle-nazioni-unite-sul-diritto-del-mare/#:~:text=adottata%20a%20Montego%20Bay%20il%2010%20dicembre%201982"
+    text: "Nelle prime due missioni di TOM, la Nihayet Garganey VI contribuì a salvare 82 vite.",
+    source: "VITA · NOI, MARINAI SOCIALI, E I NOSTRI OCCHI SUL MEDITERRANEO",
+    url: "https://www.vita.it/storie-e-persone/noi-marinai-sociali-e-i-nostri-occhi-sul-mediterraneo/"
+  },
+  83: {
+    text: "Il 21 settembre 2023 Sea Punk 1 individuò 83 persone su un’imbarcazione di ferro non idonea; tutte furono portate a bordo.",
+    source: "CIVILMRCC · SEPTEMBER 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
+  },
+  84: {
+    text: "Il 14 settembre 2023 Aurora soccorse 84 persone poco a sud di Lampedusa, in un caso segnalato da Colibri 2 e Alarm Phone.",
+    source: "CIVILMRCC · SEPTEMBER 2023",
+    url: "https://civilmrcc.eu/diary/september-2023/"
   },
   85: {
-    text: "La Convenzione SAR entrò in vigore nel 1985, dopo essere stata adottata ad Amburgo nel 1979.",
-    source: "SAR · ENTRATA IN VIGORE 1985",
-    url: "https://tuttigliocchisulmediterraneo.org/sar-convenzione-internazionale-sulla-ricerca-e-il-soccorso-marittimo/#:~:text=ed%20%C3%A8%20entrata%20in%20vigore%20nel%201985"
+    text: "La Convenzione SAR, adottata nel 1979, entra in vigore nel 1985.",
+    source: "TOM · CONVENZIONE SAR, ENTRATA IN VIGORE",
+    url: "https://tuttigliocchisulmediterraneo.org/sar-convenzione-internazionale-sulla-ricerca-e-il-soccorso-marittimo/#tom-sar-adozione-entrata-in-vigore"
+    },
+  86: {
+    text: "Nel luglio 2022, Alarm Phone ricevette notizia di 86 persone disperse sulla rotta dalla Tunisia verso Lampedusa.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/diary/july-2022/"
   },
   87: {
-    text: "Nell’aprile 2024 la Life Support soccorse 87 persone. Il gommone aveva il motore guasto, i tubolari sgonfi e stava imbarcando acqua.",
-    source: "EMERGENCY · MISSIONE 19",
-    url: "https://www.emergency.it/progetti/nave-life-support/"
+    text: "Il 3 maggio 2024 la Life Support di EMERGENCY soccorse 87 persone da un gommone sovraffollato e sgonfio che stava imbarcando acqua.",
+    source: "EMERGENCY · LA LIFE SUPPORT SOCCORRE 87 NAUFRAGHI NEL MEDITERRANEO CENTRALE, 4 MAGGIO 2024",
+    url: "https://www.emergency.it/comunicati-stampa/la-life-support-soccorre-87-naufraghi-nel-mediterraneo-centrale/"
+  },
+  88: {
+    text: "Il 31 luglio 2022, Nadir assistette 88 persone su un’imbarcazione alla deriva vicino a Lampedusa, fino all’arrivo di Sea-Eye 4.",
+    source: "CIVILMRCC · LUGLIO 2022",
+    url: "https://civilmrcc.eu/diary/july-2022/"
+  },
+  89: {
+    text: "L’8 novembre 2022 89 persone soccorse dalla nave Rise Above poterono sbarcare a Reggio Calabria, dopo giorni di attesa in mare.",
+    source: "ASSOCIATED PRESS · 89 MIGRANTS ALLOWED TO DISEMBARK IN ITALY, 8 NOVEMBER 2022",
+    url: "https://www.voanews.com/amp/german-aid-group-89-migrants-allowed-to-disembark-in-italy/6824902.html"
   },
   90: {
     text: "Il 17 gennaio 2026 la Ocean Viking contribuì a portare in salvo 90 persone: 46 soccorse direttamente e 44 già assistite da un mercantile.",
     source: "SOS MEDITERRANEE · GENNAIO 2026",
     url: "https://sosmediterranee.it/2026/01/20/90-persone-salvate-dal-team-della-ocean-viking/"
-  }
-
- };
+  },
+};
  function showStory(n){
    const el=$('story');
    const item=stories[n];
@@ -457,10 +681,8 @@ header .brand-stack{transform:none}
  function preferredVoice(){
    const selected=$('voiceChoice')?.value;
    if(selected){const found=italianVoices.find(v=>v.name===selected);if(found)return found;}
-   const exactItalian=italianVoices.filter(v=>/^it[-_]it$/i.test(v.lang));
-   const candidates=exactItalian.length?exactItalian:italianVoices;
-   const rank=v=>{const n=(v.name+' '+v.voiceURI).toLowerCase();return (/premium|natural|neural|enhanced/.test(n)?2:0)+(/alice|luca|federica|elsa|paola|giorgio|diego/.test(n)?1:0)};
-   return [...candidates].sort((a,b)=>rank(b)-rank(a))[0]||null;
+   const rank=v=>{const n=(v.name+' '+v.voiceURI).toLowerCase();return (/premium|natural|neural|enhanced/.test(n)?4:0)+(/alice|luca|federica|elsa|paola|giorgio|diego/.test(n)?2:0)+(/it-it/.test(v.lang.toLowerCase())?2:0)};
+   return [...italianVoices].sort((a,b)=>rank(b)-rank(a))[0]||null;
  }
  function loadVoices(){
    if(!window.speechSynthesis)return;
@@ -493,9 +715,7 @@ header .brand-stack{transform:none}
  function draw(){
    if(busy||drawn.length===90)return;
    busy=true;render();const rem=nums.filter(n=>!drawn.includes(n)),pick=rem[Math.floor(Math.random()*rem.length)];
-   const box=document.querySelector('.drawbox'),number=$('number');
-   number.textContent='—';box.classList.add('drawing');number.classList.add('rolling');
-   openDrawPopup();
+   const box=document.querySelector('.drawbox'),number=$('number');box.classList.add('drawing');number.classList.add('rolling');
    if($('sound').checked)startWaves();
    tone(110,.18,.06,'triangle');
    let ticks=0;
@@ -510,9 +730,9 @@ header .brand-stack{transform:none}
      }else{
        drawn.push(pick);number.textContent=pick;number.classList.remove('rolling');stopWaves();
        number.classList.remove('pop');void number.offsetWidth;number.classList.add('pop');
-       box.classList.remove('drawing');busy=false;render();
+       box.classList.remove('drawing');busy=false;render();openDrawPopup();
        tone(523,.22,.12,'sine');tone(659,.25,.13,'sine',.13);tone(784,.42,.14,'sine',.28);
-       speak(pick);$('status').textContent='Estratto il numero '+pick+'.';
+       speak(pick,stories[pick]?.text);$('status').textContent='Estratto il numero '+pick+'.';
      }
    }
    roll();
