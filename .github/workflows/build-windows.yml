@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -113,10 +114,50 @@ jobs:
           Write-Host "Product metadata: $($versionInfo.ProductName) $($versionInfo.ProductVersion)"
           Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256 | Format-List
 
-      - name: Upload installer artifact
+      - name: Upload unsigned installer for signing
+        id: upload-unsigned-installer
         uses: actions/upload-artifact@v4
         with:
-          name: TOM-BOLA-1.0.0-windows-x64-NSIS
+          name: TOM-BOLA-1.0.0-windows-x64-NSIS-unsigned
           path: release/TOM-BOLA-1.0.0-windows-x64-setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Submit Windows installer for SignPath signing
+        if: vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' && vars.SIGNPATH_SIGNING_POLICY_SLUG != ''
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: release/signed
+
+      - name: Verify SignPath signature
+        if: vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' && vars.SIGNPATH_SIGNING_POLICY_SLUG != ''
+        shell: pwsh
+        run: |
+          $signedInstallers = @(Get-ChildItem -LiteralPath 'release/signed' -Filter '*.exe' -File -Recurse)
+          if ($signedInstallers.Count -ne 1) {
+            throw "Expected exactly one signed Windows installer; found $($signedInstallers.Count)."
+          }
+          $signature = Get-AuthenticodeSignature -LiteralPath $signedInstallers[0].FullName
+          if ($signature.Status -ne 'Valid') {
+            throw "The Windows installer signature is not valid: $($signature.StatusMessage)"
+          }
+          if ($signature.SignerCertificate.Subject -notmatch 'SignPath Foundation') {
+            throw "Unexpected signing certificate subject: $($signature.SignerCertificate.Subject)"
+          }
+          Write-Host "Verified Authenticode signature: $($signature.SignerCertificate.Subject)"
+
+      - name: Upload signed installer artifact
+        if: vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' && vars.SIGNPATH_SIGNING_POLICY_SLUG != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOM-BOLA-1.0.0-windows-x64-NSIS-signed
+          path: release/signed/*.exe
           if-no-files-found: error
           retention-days: 30
