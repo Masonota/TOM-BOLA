@@ -27,5 +27,8 @@ jobs:
       - name: Install cargo-deny
         run: cargo install cargo-deny --locked
 
+      - name: Report dependency license inventory
+        run: cargo deny --manifest-path src-tauri/Cargo.toml list
+
       - name: Audit dependency licenses
         run: cargo deny --manifest-path src-tauri/Cargo.toml check licenses
